@@ -1,6 +1,7 @@
 import { element, node, option, showLine, timeLabel } from './dom.js';
 import { showRewind } from './rewind.js';
 import { homeModels } from './home-models.js';
+import { setupGuide } from './setup-guide.js';
 import { planName, planPicker, planStages, researchReader } from './home-plan.js';
 import { PLAN_HEADER, ANALYSIS_JOB_ID, ANALYSIS_PREFILL_QUERY, isAnalysisFinished, isProblemVersion, JOB_ID_HEADER, LIBRARY_VIDEO_ID, VIDEO_LIBRARY_PATH } from '../contracts.js';
 import type { AnalysisPlanChoice, AnalysisParameterPrefill, AnalysisQueue, AnalysisReplay, AngleReport, CommentaryReport, AngleReviewResults, Evidence, JobView, LibraryVideo, ModelSettings, PreferredVariant, RecommendationSummary, Report, Review, ReviewAngle } from '../contracts.js';
@@ -941,6 +942,7 @@ const plans = planPicker(startup.plans, () => {
   updateAnalysisControls();
 });
 const models = homeModels(updateAnalysisControls);
+setupGuide(settings => models.refresh(settings));
 models.setPlan(plans.selection.planId, plans.fixedResearch);
 for (const angle of startup.personas) angles.set(angle.id, angle);
 renderReport();

@@ -12,7 +12,7 @@ import { loadAssets, respond, serveWasm } from './responses.js';
 const historyDetailPage = new RegExp('^/history/' + ANALYSIS_JOB_ID + '$');
 const clientModules = [
   'app', 'campaign', 'debug', 'dom', 'en', 'history', 'history-reader', 'history-usage', 'home-models', 'home-plan', 'http', 'i18n', 'issues',
-  'library', 'recommendations', 'report-reader', 'rewind', 'settings', 'settings-form', 'stage-reading', 'tier-models',
+  'library', 'recommendations', 'report-reader', 'rewind', 'settings', 'settings-form', 'setup-guide', 'stage-reading', 'tier-models',
   'video-core', 'video-thumbnails', 'video-transcode', 'video-upload',
 ];
 const testbenchModules = [

@@ -50,6 +50,22 @@ function launch(t, dir, args, env = {}, cwd) {
   return { exit, stop, address, stderr: () => stderr };
 }
 
+test('a busy port explains how to start on an available port without changing the environment', async t => {
+  const dir = await sandbox(t);
+  const occupied = createServer();
+  t.after(() => occupied.close());
+  occupied.listen(0, '127.0.0.1');
+  await once(occupied, 'listening');
+  const env = { TOTOLOOK_PORT: String(occupied.address().port) };
+  const attempt = launch(t, dir, ['dist/server/index.js'], env);
+  assert.equal((await attempt.exit)[0], 1);
+  assert.match(attempt.stderr(), /npm start -- --port 0/);
+  const app = launch(t, dir, ['dist/server/index.js', '--port', '0'], env);
+  const url = await app.address('Playfeel 游感');
+  assert.notEqual(new URL(url).port, env.TOTOLOOK_PORT);
+  assert.equal((await fetch(url)).status, 200);
+});
+
 test('publish mode serves everyday pages and excludes the entire test bench and its assets', async t => {
   const dir = await sandbox(t);
   const pub = launch(t, dir, ['dist/server/index.js']);
@@ -274,7 +290,7 @@ test('npm stop shuts down every instance in its project and leaves another proje
     symlink(join(root, 'dist'), join(project, 'dist'), 'dir'),
   ]);
   const { env, pid } = await fakeTailnet(dir);
-  const pub = launch(t, join(dir, 'public-data'), [join(project, 'dist/server/index.js'), '--tailnet'], env, project);
+  const pub = launch(t, join(dir, 'public-data'), [join(project, 'dist/server/index.js'), '--tailnet', '--port', '0'], env, project);
   const dev = launch(t, join(dir, 'dev-data'), ['scripts/dev.mjs'], {}, project);
   const unrelated = launch(t, join(dir, 'unrelated-data'), ['dist/server/index.js']);
   const [publicUrl, devUrl, promptfoo, unrelatedUrl] = await Promise.all([

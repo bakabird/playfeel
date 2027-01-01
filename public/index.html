@@ -4,10 +4,58 @@
       <div class="home-copy">
         <h1 id="title" data-i18n>游感，AI 懂「好玩」吗？</h1>
         <p data-i18n>基于多模态大模型的游戏体验评测工具</p>
-        <button type="button" id="show-example" aria-haspopup="dialog" data-i18n>查看评测示例</button>
+        <div class="home-actions">
+          <button type="button" id="show-setup" aria-haspopup="dialog" data-i18n>评测设置</button>
+          <button type="button" id="show-example" aria-haspopup="dialog" data-i18n>查看评测示例</button>
+        </div>
       </div>
       <img class="mascot" src="/brand/peek.svg" alt="" width="136" height="136">
     </section>
+
+    <dialog id="setup-guide" aria-labelledby="setup-title">
+      <header>
+        <h2 id="setup-title" data-i18n>评测设置</h2>
+        <button id="setup-close" class="button button-quiet" type="button" data-i18n>关闭</button>
+      </header>
+      <p data-i18n>检查运行游感的电脑。检查时不会上传录像或发起评测。</p>
+      <div id="setup-checks" aria-live="polite">
+        <section>
+          <div class="setup-row">
+            <h3 data-i18n>视频处理</h3>
+            <span id="setup-media" class="setup-state"></span>
+          </div>
+          <p id="setup-media-help" hidden></p>
+          <code id="setup-command" hidden></code>
+        </section>
+        <section>
+          <div class="setup-row">
+            <h3>Oh My Pi <span>· OMP</span></h3>
+            <span id="setup-omp" class="setup-state"></span>
+          </div>
+          <p id="setup-omp-help" hidden></p>
+          <a id="setup-install" target="_blank" rel="noopener noreferrer" href="https://github.com/can1357/oh-my-pi#install" data-i18n hidden>打开 OMP 安装说明</a>
+        </section>
+      </div>
+      <section id="setup-options" hidden>
+        <div class="setup-fields">
+          <label>
+            <span data-i18n>全局默认模型</span>
+            <select id="setup-model"></select>
+          </label>
+          <label>
+            <span data-i18n>思考档位</span>
+            <select id="setup-level" disabled></select>
+          </label>
+        </div>
+        <p data-i18n>评测会向模型发送画面和文字，可能产生费用。保留各角色的单独设置。</p>
+      </section>
+      <p id="setup-error" role="alert" hidden></p>
+      <footer>
+        <a href="/settings#models-title" data-i18n>手动配置模型</a>
+        <button class="button button-quiet" id="setup-retry" type="button" data-i18n>重新检查</button>
+        <button class="button button-primary" id="setup-save" type="button" disabled data-i18n>保存并返回</button>
+      </footer>
+    </dialog>
 
     <dialog id="example" class="review-example" aria-labelledby="example-title">
       <form method="dialog">
@@ -28,6 +76,7 @@
       </form>
     </dialog>
 
+    <p id="setup-success" role="status" hidden></p>
     <div class="workbench">
       <section class="card video-card" aria-labelledby="video-title">
         <header class="card-header">

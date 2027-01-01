@@ -83,8 +83,17 @@ async function readMaterials(message) {
 }
 for await (const line of createInterface({ input: process.stdin })) {
   const { id, type, message, images } = JSON.parse(line);
-  assert.ok(['get_state', 'prompt', 'get_last_assistant_text', 'abort'].includes(type));
+  assert.ok(['get_available_models', 'get_state', 'prompt', 'get_last_assistant_text', 'abort'].includes(type));
   const respond = data => output({ type: 'response', id, command: type, success: true, data });
+  if (type === 'get_available_models') {
+    assert.ok(args.includes('--offline') && !args.includes('--model'));
+    respond({ models: [
+      { provider: 'mock', id: 'default', input: ['text', 'image'] },
+      { provider: 'mock', id: 'no-thinking', input: ['text', 'image'] },
+      { provider: 'mock', id: 'text-only', input: ['text'] },
+    ] });
+    continue;
+  }
   if (type === 'get_state') {
     if (mode !== 'hang') {
       const thinkingLevels = modelId.endsWith('/no-thinking') ? []

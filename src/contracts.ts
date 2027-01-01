@@ -17,6 +17,16 @@ export const COMMENTARY_MODEL_HEADER = 'x-totolook-commentary-model';
 export const FACT_MODEL_HEADER = 'x-totolook-fact-model';
 export const GRAMMAR_MODEL_HEADER = 'x-totolook-grammar-model';
 export const MODEL_SETTINGS_PATH = '/api/model-settings';
+export const SETUP_CHECK_PATH = '/api/setup-check';
+export const SETUP_MODELS_PATH = '/api/setup-models';
+export interface MediaCheck {
+  platform: 'darwin' | 'win32' | 'linux' | 'other';
+  media: 'ok' | 'ffmpeg' | 'ffprobe' | 'encoders';
+}
+export interface ModelDiscovery {
+  status: 'ok' | 'missing' | 'unavailable';
+  models: string[];
+}
 export const PROMPT_TEMPLATES_PATH = '/api/prompt-templates';
 export const PROMPT_TEMPLATE_KEYS = ['observation', 'commentary'] as const;
 export const PROMPT_REQUEST_VARIABLES = {

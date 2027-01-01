@@ -2,8 +2,8 @@ import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, resolve as resolvePath } from 'node:path';
 import { createInterface } from 'node:readline';
-import { DEFAULT_THINKING_LEVEL, isThinkingLevel } from '../contracts.js';
-import type { AnalysisModel, ModelCapabilities, ResearchLimits, ThinkingLevel } from '../contracts.js';
+import { DEFAULT_THINKING_LEVEL, isModelId, isThinkingLevel } from '../contracts.js';
+import type { AnalysisModel, ModelCapabilities, ModelDiscovery, ResearchLimits, ThinkingLevel } from '../contracts.js';
 import { reviewConfiguration } from './review-configuration.js';
 import { promptFailure, type OmpFailure } from './omp-failure.js';
 import { parseRecord, record } from './record.js';
@@ -154,6 +154,59 @@ const capabilityTimeout = 6_000;
 const capabilityTtl = 60_000;
 const capabilityCache = new Map<string, { expiresAt: number; capabilities: Promise<ModelCapabilities> }>();
 let lastProbe = Promise.resolve();
+
+function visualModels(items: unknown[]) {
+  const models = new Set<string>();
+  for (const item of items) {
+    const model = record(item);
+    if (typeof model?.provider !== 'string' || typeof model.id !== 'string' || model.provider.includes('/')
+      || !Array.isArray(model.input) || !model.input.includes('image') || !model.input.includes('text')) continue;
+    const id = model.provider + '/' + model.id;
+    if (isModelId(id) && !id.split('/').some(part => !part || part === '.' || part === '..')) models.add(id);
+  }
+  return [...models];
+}
+
+export async function discoverModels(omp: string, timeout = 25_000): Promise<ModelDiscovery> {
+  if (!omp.trim()) return { status: 'missing', models: [] };
+  const [binary, ...args] = ompCommand(omp);
+  return new Promise<ModelDiscovery>(resolve => {
+    const child = spawn(binary, [
+      ...args, '--mode', 'rpc', '--no-ui', '--no-session', ...scopedArgs(), '--only-mcp', '<none>', '--no-lsp', '--no-title',
+    ], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    let settled = false;
+    let bytes = 0;
+    let pending = '';
+    const timer = setTimeout(() => finish('unavailable'), timeout);
+    function finish(status: ModelDiscovery['status'], models: string[] = []) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      child.stdin.destroy();
+      child.stdout.destroy();
+      child.kill('SIGKILL');
+      resolve({ status, models });
+    }
+    child.once('error', error => finish((error as NodeJS.ErrnoException).code === 'ENOENT' ? 'missing' : 'unavailable'));
+    child.once('close', () => finish('unavailable'));
+    child.stdin.on('error', () => finish('unavailable'));
+    child.stdout.on('error', () => finish('unavailable'));
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+      bytes += Buffer.byteLength(chunk);
+      if (bytes > 8 * 1024 * 1024) return finish('unavailable');
+      const lines = (pending + chunk).split('\n');
+      pending = lines.pop()!;
+      for (const line of lines) {
+        const frame = parseRecord(line);
+        if (frame?.type !== 'response' || frame.id !== 'discover') continue;
+        const models = record(frame.data)?.models;
+        if (frame.success !== true || !Array.isArray(models)) return finish('unavailable');
+        return finish('ok', visualModels(models));
+      }
+    });
+    child.once('spawn', () => child.stdin.write(JSON.stringify({ id: 'discover', type: 'get_available_models' }) + '\n'));
+  }).catch((): ModelDiscovery => ({ status: 'unavailable', models: [] }));
+}
 
 export function ompModelCapabilities(modelId: string): Promise<ModelCapabilities> {
   const cached = capabilityCache.get(modelId);

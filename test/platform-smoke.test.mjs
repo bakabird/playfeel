@@ -22,7 +22,7 @@ test('portable install uploads an MP4 and delivers a reviewed quick report using
     env: {
       ...env, TMPDIR: dir, TEMP: dir, TMP: dir, LOCALAPPDATA: dir,
       TOTOLOOK_PORT: '0', TOTOLOOK_HISTORY_PATH: join(dir, 'history.sqlite'),
-      TOTOLOOK_OMP: join(import.meta.dirname, 'fixtures/omp.mjs'), TOTOLOOK_MODEL: 'mock/default',
+      TOTOLOOK_OMP: join(import.meta.dirname, 'fixtures/omp.mjs'), TOTOLOOK_MODEL: 'other/original',
       TOTOLOOK_PLAN_MOCK: 'quick-ready', TOTOLOOK_TEST_OMP: 'normal',
       TOTOLOOK_FFMPEG: process.env.TOTOLOOK_FFMPEG, TOTOLOOK_FFPROBE: process.env.TOTOLOOK_FFPROBE,
       TOTOLOOK_WHISPER: join(dir, 'no-whisper'), TOTOLOOK_SOUND_CLASSIFIER: 'portable',
@@ -53,6 +53,22 @@ test('portable install uploads an MP4 and delivers a reviewed quick report using
   const page = await fetch(base, { signal: t.signal });
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Playfeel/);
+  const headers = { 'Content-Type': 'application/json' };
+  const check = '/api/setup-models';
+  for (const options of [{}, { method: 'POST' }, { method: 'POST', headers: { ...headers, Origin: 'https://other.example' } }]) {
+    const response = await fetch(base + check, options);
+    assert.equal(response.status, options.method ? 403 : 405);
+  }
+  const result = await server.json(check, { method: 'POST', headers });
+  assert.deepEqual(result, { status: 'ok', models: ['mock/default', 'mock/no-thinking'] });
+  const media = await server.json('/api/setup-check', { method: 'POST', headers });
+  assert.deepEqual(media, { media: 'ok', platform: process.platform });
+  const initial = await server.json('/api/model-settings');
+  assert.equal(initial.defaultModelId, 'other/original');
+  const body = JSON.stringify({ ...initial, defaultModelId: result.models[0] });
+  await server.json('/api/model-settings', { method: 'PUT', headers, body });
+  assert.equal((await server.json('/api/model-settings')).defaultModelId, 'mock/default');
+  assert.equal((await fetch(base + '/api/model-settings', { method: 'PUT', headers, body })).status, 409);
   const file = join(dir, 'sample.mp4');
   await run(process.env.TOTOLOOK_FFMPEG || 'ffmpeg', [
     '-nostdin', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=128x96:r=10:d=3',

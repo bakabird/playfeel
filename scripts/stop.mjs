@@ -21,7 +21,7 @@ async function processList() {
     if (!info || Number(info[2]) !== uid || basename(info[4]) !== 'node') return [];
     const argv = info[5].trim().match(entryPoint);
     if (!argv) return [];
-    const path = argv[1].replace(/ --tailnet$/, '');
+    const path = argv[1].replace(/(?: --tailnet| --port \d+)+$/, '');
     const entry = resolve(root, path);
     if (entry.endsWith('/' + devScript) && path === argv[1]) {
       return [{ pid: Number(info[1]), started: info[3], mode: 'dev', entry, script: devScript }];

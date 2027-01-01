@@ -27,7 +27,8 @@ import { PromptfooConfig } from './testbench-promptfoo.js';
 import { testbenchRequest } from './testbench-routes.js';
 
 const host = '127.0.0.1';
-const requestedPort = process.env.TOTOLOOK_PORT ?? '4380';
+const portFlag = process.argv.indexOf('--port', 2);
+const requestedPort = portFlag < 0 ? process.env.TOTOLOOK_PORT ?? '4380' : process.argv[portFlag + 1] ?? '';
 if (!/^\d+$/.test(requestedPort) || Number(requestedPort) > 65_535) throw new Error('TOTOLOOK_PORT 无效。');
 const port = Number(requestedPort);
 const dev = process.argv.includes('--dev');
@@ -95,8 +96,10 @@ async function serve(req: IncomingMessage, res: ServerResponse, readOnly: boolea
 const server = createServer({ requestTimeout: 30 * 60_000 }, (req, res) => serve(req, res, false));
 const shares = share && createServer((req, res) => serve(req, res, true));
 
-function listenFailed(error: Error) {
-  console.error(error.message);
+function listenFailed(error: NodeJS.ErrnoException) {
+  console.error(error.code === 'EADDRINUSE' && !server.listening && !dev
+    ? `端口 ${port} 正在使用。请运行 npm start -- --port 0 自动选择空闲端口。`
+    : error.message);
   process.exitCode = 1;
   close();
 }
@@ -119,6 +122,7 @@ server.listen(port, host, () => {
   }
   const localUrl = 'http://' + host + ':' + address.port;
   console.log('Playfeel 游感  ' + localUrl);
+  if (!dev) console.log('打开上方地址，点「评测设置」检查环境，或先看评测示例。按 Ctrl+C 停止服务。');
   process.send?.({ service: 'totolook', port: address.port });
   queue.start();
   experiments?.start();

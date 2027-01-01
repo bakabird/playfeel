@@ -20,13 +20,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - run: node scripts/verify-first-start.mjs
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - if: runner.os == 'macOS'
         run: command -v ffmpeg || brew install ffmpeg
       - if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
-      - run: npm ci
       - run: npm run setup
-      - run: npm run build
-      - run: node --test test/platform-smoke.test.mjs test/runtime-portability.test.mjs test/audio-kernel.test.mjs
+      - run: node --test test/bootstrap.test.mjs test/omp-discovery.test.mjs test/platform-smoke.test.mjs test/runtime-portability.test.mjs test/audio-kernel.test.mjs

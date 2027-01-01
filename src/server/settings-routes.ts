@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'node:http';
-import { ANALYSIS_JOB_ID, isModelId, MODEL_SETTINGS_PATH, MODEL_THINKING_LEVELS_PATH, PROMPT_TEMPLATES_PATH } from '../contracts.js';
+import { ANALYSIS_JOB_ID, isModelId, MODEL_SETTINGS_PATH, MODEL_THINKING_LEVELS_PATH, PROMPT_TEMPLATES_PATH, SETUP_CHECK_PATH, SETUP_MODELS_PATH } from '../contracts.js';
 import type { PersonaTemplateSelection } from '../contracts.js';
 import type { History } from './history.js';
 import { HttpError, isJson, jsonBody, reject, send } from './http.js';
@@ -8,6 +8,7 @@ import { modelCatalog, readModelChoice, requireImageInput, requireModel } from '
 import { ompModelCapabilities } from './omp.js';
 import { selectReviewAngles } from './personas.js';
 import { InputError, record } from './process.js';
+import { checkModels, checkSetup } from './setup-check.js';
 
 const templatePath = '/api/persona-templates';
 const templateItemPath = new RegExp('^' + templatePath + '/(' + ANALYSIS_JOB_ID + ')$');
@@ -148,6 +149,12 @@ export function settingsRoutes(history: History) {
 
   return function settings(request: WebRequest): Promise<void> | undefined {
     const { req, res, url } = request;
+    if (url.pathname === SETUP_CHECK_PATH || url.pathname === SETUP_MODELS_PATH) {
+      if (req.method !== 'POST') reject(405, '请使用 POST。');
+      if (!request.sameOrigin || !isJson(req)) reject(403, '请从游感页面检查环境。');
+      const pending = url.pathname === SETUP_CHECK_PATH ? checkSetup() : checkModels();
+      return pending.then(result => send(res, 200, result));
+    }
     if (url.pathname === MODEL_SETTINGS_PATH) return settingsRequest(request, modelSettings);
     if (url.pathname === PROMPT_TEMPLATES_PATH) return settingsRequest(request, promptSettings);
     if (req.method === 'GET' && url.pathname === MODEL_THINKING_LEVELS_PATH) return modelThinkingLevels(res, url);

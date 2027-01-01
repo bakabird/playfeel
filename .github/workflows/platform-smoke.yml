@@ -28,4 +28,5 @@ jobs:
       - if: runner.os == 'Windows'
         run: choco install ffmpeg -y --no-progress
       - run: npm run setup
-      - run: node --test test/bootstrap.test.mjs test/omp-discovery.test.mjs test/platform-smoke.test.mjs test/runtime-portability.test.mjs test/audio-kernel.test.mjs
+      - run: node scripts/verify-launchers.mjs
+      - run: node --test test/bootstrap.test.mjs test/launchers.test.mjs test/wizard-models.test.mjs test/omp-discovery.test.mjs test/platform-smoke.test.mjs test/runtime-portability.test.mjs test/audio-kernel.test.mjs

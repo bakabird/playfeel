@@ -8,10 +8,32 @@
 
 浏览器所在的设备只需能访问游感服务。运行服务的电脑需要 Node.js 24 和 npm，真实评测还需要 FFmpeg、ffprobe 和 OMP。默认只监听本机。服务端的录像、配置与历史默认保存在项目的 `.cache/`，升级时请保留这个目录。
 
+### 初始化和启动
+
+想直接打开网页，可以用[桌面启动器](../README.md#先打开游感)。启动器会自动准备基础依赖。第一次打开时，浏览器会显示「评测设置」。关闭浏览器不会停止服务。再次打开启动器时，游感会沿用同一个服务。
+
+如果使用终端，请先运行初始化向导，再启动服务。
+
+| 任务 | macOS / Linux | Windows PowerShell |
+| --- | --- | --- |
+| 运行初始化向导 | `./setup` | `.\setup.cmd` |
+| 跳过交互和模型配置，仅准备基础环境 | `./setup --yes` | `.\setup.cmd --yes` |
+| 启动并打开浏览器 | `./run` | `.\run.cmd` |
+| 只启动服务，手动打开网页 | `./run --no-open` | `.\run.cmd --no-open` |
+| 自动选择空闲端口 | `./run --port 0` | `.\run.cmd --port 0` |
+
+向导中用方向键或数字选择，按回车确认，按 `Q` 退出。向导会准备项目依赖，检查 Blood 音频模块、FFmpeg 和 ffprobe。缺少视频工具时，可以[安装后重新检查](../README.md#评测自己的游戏)，也可以先继续看示例。
+
+- 选「先看示例」会跳过模型配置。
+- 选「评测自己的游戏」可从 OMP 的图文模型中选择全局默认模型和思考档位。确认保存后生效。速评和深评中单独指定的角色会保留原设置。
+
+向导结束后，运行启动命令。以后只需启动。启动时会检查依赖和编译产物，源码和编译产物未变时会跳过编译。按 `Ctrl+C` 停止服务。
+
+### 其他命令
+
 | 任务 | 命令 |
 | --- | --- |
-| 首次安装并启动，或再次启动 | `npm start` |
-| 端口冲突时选择空闲端口 | `npm start -- --port 0` |
+| 自动准备基础依赖并启动，手动打开网页 | `npm start` |
 | 手动安装基础依赖 | `npm ci --omit=dev` |
 | 检查 FFmpeg、ffprobe 和 Blood 模块 | `npm run setup` |
 | 检查全局默认模型和盲评配对模型 | `npm run doctor` |
@@ -19,7 +41,7 @@
 | 启动含测试台的服务 | `npm run dev` |
 | 停止本项目的服务 | `npm run stop` |
 
-首次启动会按照锁文件安装基础依赖。已有 `node_modules` 时，启动脚本只检查必需包的版本。升级后如需重建依赖，请先停止服务。手动运行 `npm ci` 会替换当前项目的 `node_modules`。
+初始化向导、桌面启动器和 `npm start` 都会在缺少 `node_modules` 时按锁文件安装基础依赖。`./run` 仅检查依赖。升级后如需重建依赖，请先停止服务。手动运行 `npm ci` 会替换当前项目的 `node_modules`。
 
 ### 连接模型
 
@@ -59,7 +81,7 @@ npm.cmd start
 
 在项目目录运行 `npm run stop`，可以从另一个终端停止当前项目的发布版、调优版及其启动的 Promptfoo 和 Tailnet Serve。更新代码或切换模式前，等待停止命令完成。
 
-环境变量沿用 `TOTOLOOK_` 前缀。可以用 `TOTOLOOK_PORT` 指定端口。非标准安装路径可通过 `TOTOLOOK_OMP`、`TOTOLOOK_WHISPER`、`TOTOLOOK_FFMPEG` 和 `TOTOLOOK_FFPROBE` 配置。Windows 请选择原生 `.exe` 或兼容 Node 的 `.js`、`.mjs`、`.cjs` 入口，避免使用 `.cmd` 启动脚本。
+可以用 `TOTOLOOK_PORT` 指定端口，用 `PLAYFEEL_NO_OPEN=1` 关闭启动时自动打开浏览器的功能。非标准安装路径可通过 `TOTOLOOK_OMP`、`TOTOLOOK_WHISPER`、`TOTOLOOK_FFMPEG` 和 `TOTOLOOK_FFPROBE` 配置。Windows 上为这些外部工具指定路径时，请选择原生 `.exe` 或兼容 Node 的 `.js`、`.mjs`、`.cjs` 入口，避免指向 `.cmd` 脚本。
 
 ### 验证安装和开发
 

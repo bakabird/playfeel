@@ -5,16 +5,18 @@
 ## 先打开游感
 
 1. 安装 [Node.js 24](https://nodejs.org/en/download) 和随附的 npm。
-2. [下载项目 ZIP](https://github.com/bakabird/playfeel/archive/refs/heads/main.zip) 并解压。在包含 `package.json` 的文件夹打开终端。
-3. 运行下面这条命令。首次启动需要联网下载基础依赖。
+2. [下载项目 ZIP](https://github.com/bakabird/playfeel/archive/refs/heads/main.zip)，解压后打开项目文件夹。
+3. 按系统打开下表中的启动器。首次启动会联网下载基础依赖，然后打开浏览器。
 
-```sh
-npm start
-```
+| 系统 | 启动方式 |
+| --- | --- |
+| Windows | 双击 `Playfeel.cmd` |
+| macOS | 双击 `Playfeel.command` |
+| Linux | 右键点击 `Playfeel.sh`，选择「作为程序运行」。必要时先在文件属性中允许执行 |
 
-保留终端窗口，打开 [http://127.0.0.1:4380](http://127.0.0.1:4380)。如果终端显示其他地址，请用终端里的地址。
+**想先看效果？** 首次打开时，关闭「评测设置」，点 **查看评测示例**。你会看到《灯塔快递》第一关的短评和体验问题。这份虚构示例无需录像、FFmpeg 或模型账号。
 
-**先点「查看评测示例」**。看到《灯塔快递》第一关的短评和体验问题，就说明网页启动成功。这份虚构示例随项目提供，无需录像、FFmpeg 或模型账号。
+使用期间请保留启动窗口。关闭网页后，再次打开启动器即可回到游感。要停止服务，在启动窗口按 `Ctrl+C`。
 
 <details>
 <summary>查看启动成功后的首页</summary>
@@ -22,6 +24,22 @@ npm start
 ![游感首页。顶部提供评测设置和评测示例，下方可选择录像及分析方案。](docs/images/home.png)
 
 </details>
+
+### 习惯用终端？
+
+在包含 `package.json` 的文件夹打开终端。首次运行初始化向导，完成后运行启动命令。以后只需启动。
+
+| 系统 | 初始化 | 启动并打开浏览器 |
+| --- | --- | --- |
+| macOS / Linux | `./setup` | `./run` |
+| Windows PowerShell | `.\setup.cmd` | `.\run.cmd` |
+
+向导中用方向键或数字选择，按回车确认，按 `Q` 退出。
+
+- **先看示例** 会跳过模型配置。
+- **评测自己的游戏** 会检查视频工具，读取 OMP 中的图文模型。选择模型和思考档位后，确认保存。工具还没装好时，可以稍后再配置。
+
+也可以继续用 `npm start`，然后手动打开窗口显示的地址。默认地址是 [http://127.0.0.1:4380](http://127.0.0.1:4380)。
 
 ## 评测自己的游戏
 
@@ -43,7 +61,7 @@ omp setup
 
 ### 2. 在首页选择模型
 
-1. 如果刚安装过工具，在原终端按 `Ctrl+C` 停止游感。重新打开终端，回到项目文件夹运行 `npm start`。
+1. 如果安装工具时游感正在运行，在启动窗口按 `Ctrl+C` 停止服务，再重新打开启动器。
 2. 在首页点 **评测设置**。确认「视频处理」显示 `FFmpeg · ffprobe`，OMP 显示可用的图文模型。
 3. 选择模型和思考档位，点 **保存并返回**。下次启动会沿用这些设置。
 
@@ -60,13 +78,13 @@ omp setup
 | 现象 | 处理方法 |
 | --- | --- |
 | 终端找不到 npm | 重新打开终端，运行 `node -v` 和 `npm -v`。确认 Node.js 为 24 或更高版本 |
-| PowerShell 提示不能运行 npm.ps1 | 在项目文件夹运行 `npm.cmd start` |
-| 端口 4380 被占用 | 运行 `npm start -- --port 0`，打开终端显示的地址 |
+| PowerShell 提示不能运行 npm.ps1 | 在项目文件夹运行 `.\setup.cmd` 和 `.\run.cmd` |
+| macOS 或 Linux 解压后缺少执行权限 | 在项目文件夹打开终端，依次运行 `sh ./setup` 和 `sh ./run` |
+| 浏览器没有自动打开 | 手动打开启动窗口显示的本机地址 |
+| 端口 4380 被占用 | 桌面启动器会自动换端口。终端可运行 `./run --port 0`，Windows 用 `.\run.cmd --port 0` |
 | 依赖下载中断或版本不匹配 | 恢复网络后运行 `npm ci --omit=dev`，再运行 `npm start`。这会重建项目依赖 |
 | 找不到视频工具 | 在启动游感的终端检查 `ffmpeg -version` 和 `ffprobe -version`，确认两者都能运行 |
 | OMP 没有列出模型 | 运行 `omp --version` 和 `omp setup`，再点「重新检查」。也可[手动配置模型](docs/guide.md#连接模型) |
-
-关闭服务按 `Ctrl+C`。下次在项目文件夹运行 `npm start` 即可。
 
 ## 更多用法
 
@@ -74,7 +92,7 @@ omp setup
 
 日常评测无需安装测试台。开发者首次使用测试台时，先运行 `npm ci --include=dev`，再运行 `npm run dev`。详见[开发与验证](docs/guide.md#验证安装和开发)。
 
-Windows、Linux（Ubuntu）和 macOS 均通过[首次启动和 15 项核心测试](https://github.com/bakabird/playfeel/actions/runs/53095418149)。测试使用真实 FFmpeg 处理有声录像，使用模拟模型验证速评、双审和归档。可在 [GitHub Actions](https://github.com/bakabird/playfeel/actions/workflows/platform-smoke.yml) 查看最新结果。
+[GitHub Actions](https://github.com/bakabird/playfeel/actions/workflows/platform-smoke.yml) 展示 Windows、Linux（Ubuntu）和 macOS 的最新测试结果。测试覆盖首次启动、初始化向导和启动器，使用真实 FFmpeg 处理有声录像，使用模拟模型验证速评、双审和归档。
 
 ## 许可证
 

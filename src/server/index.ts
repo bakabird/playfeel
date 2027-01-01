@@ -32,6 +32,8 @@ const requestedPort = portFlag < 0 ? process.env.TOTOLOOK_PORT ?? '4380' : proce
 if (!/^\d+$/.test(requestedPort) || Number(requestedPort) > 65_535) throw new Error('TOTOLOOK_PORT 无效。');
 const port = Number(requestedPort);
 const dev = process.argv.includes('--dev');
+const launcher = process.env.PLAYFEEL_INSTANCE;
+let autoPort = Boolean(launcher && !dev && process.env.PLAYFEEL_AUTO_PORT === '1');
 if (dev && process.argv.includes('--tailnet')) throw new Error('调优模式仅支持本机访问。');
 const promptfooPort = process.env.TOTOLOOK_PROMPTFOO_PORT ?? '15500';
 if (dev && (!/^\d+$/.test(promptfooPort) || Number(promptfooPort) < 1 || Number(promptfooPort) > 65_535)) {
@@ -73,6 +75,11 @@ async function serve(req: IncomingMessage, res: ServerResponse, readOnly: boolea
       if (path === '/issue-view.css' || path === '/brand/mark.svg') return await pages(request);
       return notFound(res);
     }
+    if (path === '/api/launcher' && req.method === 'HEAD' && launcher && /^[a-f0-9-]{36}$/.test(launcher)) {
+      res.writeHead(204, { 'X-Playfeel-Instance': launcher });
+      res.end();
+      return;
+    }
     if (under(path, '/api/issue-pages')) return await issues.manage(request);
     if (!path.startsWith('/api/')) return await pages(request);
     if (under(path, VIDEO_LIBRARY_PATH)) return await videos(request);
@@ -97,6 +104,11 @@ const server = createServer({ requestTimeout: 30 * 60_000 }, (req, res) => serve
 const shares = share && createServer((req, res) => serve(req, res, true));
 
 function listenFailed(error: NodeJS.ErrnoException) {
+  if (error.code === 'EADDRINUSE' && !server.listening && autoPort) {
+    autoPort = false;
+    server.listen(0, host);
+    return;
+  }
   console.error(error.code === 'EADDRINUSE' && !server.listening && !dev
     ? `端口 ${port} 正在使用。请运行 npm start -- --port 0 自动选择空闲端口。`
     : error.message);

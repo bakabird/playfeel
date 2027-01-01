@@ -950,6 +950,10 @@ void models.refresh(startup.models);
 window.addEventListener('focus', () => { void models.refresh(); void plans.refresh(); });
 window.addEventListener('pageshow', event => { if (event.persisted) { void models.refresh(); void plans.refresh(); } });
 const params = new URLSearchParams(location.search);
+if (params.get('setup') === '1' && params.size === 1) {
+  history.replaceState(history.state, '', location.pathname);
+  element('show-setup').click();
+}
 const requestedAnalysis = params.get('analysis');
 const requestedPrefill = params.get(ANALYSIS_PREFILL_QUERY);
 const requestedVideo = params.get('video');

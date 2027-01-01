@@ -9,6 +9,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "wizard": "node --disable-warning=ExperimentalWarning scripts/wizard.mjs",
+    "launch": "node --disable-warning=ExperimentalWarning scripts/launch.mjs",
     "setup": "node scripts/setup.mjs",
     "setup:audio": "node scripts/setup.mjs audio",
     "setup:apple": "node scripts/setup.mjs apple",

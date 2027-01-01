@@ -21,11 +21,11 @@
     "migrate:history": "node scripts/migrate-query-history.mjs",
     "prepub": "npm run build",
     "pub": "node dist/server/index.js",
-    "prestart": "npm run build",
+    "prestart": "node scripts/bootstrap.mjs",
     "start": "node dist/server/index.js",
     "prestart:tailnet": "npm run build",
     "start:tailnet": "node dist/server/index.js --tailnet",
-    "predev": "npm run build",
+    "predev": "node scripts/bootstrap.mjs dev",
     "dev": "node scripts/dev.mjs",
     "stop": "node scripts/stop.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
@@ -38,17 +38,17 @@
     "benchmark:timing": "npm run build && node scripts/benchmark-timing.mjs"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "promptfoo": "0.126.0",
-    "typescript": "^5.9.0"
+    "promptfoo": "0.126.0"
   },
   "dependencies": {
     "@ffmpeg/core": "0.12.10",
     "@ffmpeg/core-mt": "0.12.10",
     "@ffmpeg/ffmpeg": "0.12.15",
     "@noble/hashes": "2.4.0",
+    "@types/node": "^24.0.0",
     "js-yaml": "5.5.0",
-    "markdown-it": "15.0.3"
+    "markdown-it": "15.0.3",
+    "typescript": "^5.9.0"
   },
   "overrides": {
     "@opencode-ai/sdk": {

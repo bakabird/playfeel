@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { MAX_LONG_UPLOAD_BYTES, MAX_UPLOAD_BYTES } from '../contracts.js';
-import type { VideoUploadStatus } from '../contracts.js';
+import type { VideoUploadMode, VideoUploadStatus } from '../contracts.js';
 
 const lifetimeMs = 30 * 60_000;
 const maxUploads = 6;
@@ -45,10 +45,9 @@ async function receiveBody(req: IncomingMessage, path: string, limit: number,
 
 const uploadPath = (dir: string) => join(dir, 'upload.video');
 
-export function checkUploadSize(bytes: number, long: boolean) {
-  if (long ? bytes > MAX_LONG_UPLOAD_BYTES : bytes > MAX_UPLOAD_BYTES) {
-    throw new UploadError(413, long ? '长录像原文件超过 8 GiB。' : '文件超过 250 MiB。');
-  }
+export function checkUploadSize(bytes: number, mode: VideoUploadMode) {
+  if (mode === 'short' && bytes > MAX_UPLOAD_BYTES) throw new UploadError(413, '文件超过 250 MiB。');
+  if (bytes > MAX_LONG_UPLOAD_BYTES) throw new UploadError(413, mode === 'long' ? '长录像原文件超过 8 GiB。' : '短录像原文件超过 8 GiB。');
 }
 
 export class VideoUploads {
@@ -83,10 +82,10 @@ export class VideoUploads {
   }
 
   async receive(req: IncomingMessage, res: ServerResponse, id: string, size: number, offset: number,
-    options: { digest: string; long: boolean; finalize: (path: string, dir: string) => Promise<void> }): Promise<VideoUploadStatus> {
+    options: { digest: string; mode: VideoUploadMode; finalize: (path: string, dir: string) => Promise<void> }): Promise<VideoUploadStatus> {
     if (this.closed) throw new UploadError(503, '本机服务正在关闭。');
     if (!Number.isSafeInteger(size) || size <= 0) throw new UploadError(400, '上传大小无效。');
-    checkUploadSize(size, options.long);
+    checkUploadSize(size, options.mode);
     const remaining = size - offset;
     if (!Number.isSafeInteger(offset) || offset < 0 || remaining <= 0
       || (req.headers['content-length'] !== undefined && Number(req.headers['content-length']) !== remaining)) {

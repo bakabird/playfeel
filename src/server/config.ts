@@ -1,5 +1,6 @@
 import { join, resolve } from 'node:path';
 import { existsSync } from 'node:fs';
+import { mediaTool } from '../../scripts/media-tools.mjs';
 
 export const root = resolve(import.meta.dirname, '../..');
 const runtime = join(root, '.cache', 'runtime');
@@ -7,8 +8,8 @@ const brewWhisper = '/opt/homebrew/opt/whisper.cpp/bin/whisper-cli';
 export const nativeClassifier = join(runtime, 'sound-analysis');
 
 export const config = {
-  ffmpeg: process.env.TOTOLOOK_FFMPEG || 'ffmpeg',
-  ffprobe: process.env.TOTOLOOK_FFPROBE || 'ffprobe',
+  ffmpeg: mediaTool('ffmpeg'),
+  ffprobe: mediaTool('ffprobe'),
   omp: process.env.TOTOLOOK_OMP || 'omp',
   model: process.env.TOTOLOOK_MODEL || 'magpie/codex/gpt-6.2-sol',
   whisper: process.env.TOTOLOOK_WHISPER || (process.platform === 'darwin' && existsSync(brewWhisper) ? brewWhisper : 'whisper-cli'),

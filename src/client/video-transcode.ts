@@ -3,7 +3,7 @@ import { message } from './i18n.js';
 import type { LocalizedText } from './i18n.js';
 
 type Report = (text: LocalizedText) => void;
-const conversionError = '无法在浏览器中转码此视频，请换一个文件重试。';
+const conversionError = '浏览器无法压缩此视频。可换个文件，或选择「服务端处理」上传原片。';
 const videoTargetBitrate = 2_500_000;
 
 class VideoInputError extends Error {}

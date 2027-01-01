@@ -5,6 +5,7 @@ export const MAX_VIDEO_SECONDS = 600;
 export const MIN_LONG_VIDEO_SECONDS = MAX_VIDEO_SECONDS;
 export const MAX_LONG_VIDEO_SECONDS = 7200;
 export const MAX_LONG_UPLOAD_BYTES = 8 * 1024 ** 3;
+export type VideoUploadMode = 'short' | 'short-source' | 'long';
 
 export function isLongRecording(durationMs: number): boolean {
   return durationMs > MIN_LONG_VIDEO_SECONDS * 1000 && durationMs <= MAX_LONG_VIDEO_SECONDS * 1000;

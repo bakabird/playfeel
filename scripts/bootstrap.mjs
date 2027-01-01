@@ -36,7 +36,8 @@ function digest(paths) {
 function compile(force, report) {
   const files = readdirSync(join(root, 'src'), { recursive: true })
     .filter(file => !file.startsWith(join('tuning', 'dist') + sep) && /(?:\.ts|package\.json)$/.test(file)).sort();
-  const sources = digest(['package.json', 'package-lock.json', 'tsconfig.json', 'scripts/experiment-video-frames.d.mts',
+  const sources = digest(['package.json', 'package-lock.json', 'tsconfig.json',
+    ...readdirSync(join(root, 'scripts')).filter(file => file.endsWith('.d.mts')).sort().map(file => join('scripts', file)),
     ...files.map(file => join('src', file))]);
   const outputs = files.filter(file => file.endsWith('.ts') && !file.endsWith('.d.ts'))
     .map(file => join('dist', file.slice(0, -3) + '.js'));

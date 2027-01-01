@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { bootstrap } from './bootstrap.mjs';
+import { prepareMedia } from './prepare-media.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const data = resolve(process.env.TOTOLOOK_HISTORY_PATH || join(root, '.cache', 'history.sqlite'));
@@ -53,6 +54,9 @@ async function start() {
   }
 
   bootstrap(desktop ? 'desktop' : 'run');
+  if (desktop && await prepareMedia() !== 'ok') {
+    console.warn('视频工具暂不可用，仍可查看示例。重新打开启动器可重试，也可指定 TOTOLOOK_FFMPEG 和 TOTOLOOK_FFPROBE。');
+  }
   const first = desktop && !existsSync(data);
   const id = randomUUID();
   const child = fork(join(root, 'dist/server/index.js'), port === undefined ? [] : ['--port', port], {

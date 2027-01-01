@@ -1,6 +1,7 @@
 import type { IncomingMessage } from 'node:http';
 import { isLongRecording, LIBRARY_VIDEO_ENCODING, LIBRARY_VIDEO_HEADER, LIBRARY_VIDEO_ID, MAX_VIDEO_ALIAS_LENGTH,
   VIDEO_LIBRARY_PATH, VIDEO_TRANSFER_DIGEST_HEADER } from '../contracts.js';
+import type { VideoUploadMode } from '../contracts.js';
 import { HttpError, isJson, jsonBody, notFound, pageNumber, reject, send } from './http.js';
 import type { WebRequest } from './http.js';
 import type { VideoLibrary } from './library.js';
@@ -22,14 +23,14 @@ function uploadName(req: IncomingMessage) {
   return '未命名视频';
 }
 
-function requireVideoUpload(req: IncomingMessage, id: string, long: boolean, size: number) {
+function requireVideoUpload(req: IncomingMessage, id: string, mode: VideoUploadMode, size: number) {
   if (req.headers['content-type'] !== 'application/octet-stream') {
     reject(415, '请从游感页面上传视频。');
   }
-  checkUploadSize(Number(req.headers['content-length']), long);
-  checkUploadSize(size, long);
+  checkUploadSize(Number(req.headers['content-length']), mode);
+  checkUploadSize(size, mode);
   const digest = req.headers[VIDEO_TRANSFER_DIGEST_HEADER];
-  if (typeof digest !== 'string' || !libraryId.test(digest) || (long && digest !== id)) reject(400, '视频校验值无效。');
+  if (typeof digest !== 'string' || !libraryId.test(digest) || (mode !== 'short' && digest !== id)) reject(400, '视频校验值无效。');
   return digest;
 }
 
@@ -55,13 +56,15 @@ export function libraryRoutes(library: VideoLibrary, signal: AbortSignal) {
       reject(400, '视频编码参数无效。');
     }
     const encoding = requestedEncoding ?? undefined;
-    const mode = url.searchParams.get('mode');
-    if (url.searchParams.getAll('mode').length > 1 || (mode !== null && (mode !== 'long' || !encoding))) {
+    const requestedMode = url.searchParams.get('mode');
+    if (url.searchParams.getAll('mode').length > 1
+      || (requestedMode !== null && (!encoding || (requestedMode !== 'long' && requestedMode !== 'short-source')))) {
       reject(400, '录像上传模式无效。');
     }
+    const mode = requestedMode ?? 'short';
     const long = mode === 'long';
     const size = Number(url.searchParams.get('size'));
-    const digest = req.method === 'PUT' ? requireVideoUpload(req, id, long, size) : undefined;
+    const digest = req.method === 'PUT' ? requireVideoUpload(req, id, mode, size) : undefined;
     const existing = await library.available(id);
     if (existing && isLongRecording(existing.durationMs) !== long) reject(400, '录像时长与上传模式不符。');
     if (existing && (!encoding || existing.encoding === encoding)) {
@@ -71,13 +74,14 @@ export function libraryRoutes(library: VideoLibrary, signal: AbortSignal) {
       }
       return send(res, 200, { offset: existing.size, size: existing.size, video: existing });
     }
-    const uploadId = long ? id + '-long' : encoding ? id + '-' + encoding : id;
+    const uploadId = mode !== 'short' ? id + '-' + mode : encoding ? id + '-' + encoding : id;
     if (!digest) return send(res, 200, stagedVideos.status(uploadId));
     const offset = Number(url.searchParams.get('offset'));
+    const timeout = long ? 2 * 60 * 60_000 : mode === 'short-source' ? 30 * 60_000 : 120_000;
     const uploaded = await stagedVideos.receive(req, res, uploadId, size, offset, {
-      digest, long,
+      digest, mode,
       finalize: (path, dir) => library.save(id, digest, path, dir, uploadName(req),
-        AbortSignal.any([signal, AbortSignal.timeout(long ? 2 * 60 * 60_000 : 120_000)]), encoding, long ? 'long' : 'short'),
+        AbortSignal.any([signal, AbortSignal.timeout(timeout)]), encoding, mode),
     });
     const video = await library.available(id, encoding);
     if (!video || isLongRecording(video.durationMs) !== long) throw new HttpError(500, '无法保存视频到资料库，请重试。');

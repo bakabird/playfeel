@@ -3,7 +3,7 @@ import type { LibraryPage, LibraryVideo } from '../contracts.js';
 import { element, node, showLine } from './dom.js';
 import { ApiError, fetchJson, readJson } from './http.js';
 import { initializeLanguage, message, setText } from './i18n.js';
-import { checkRecording, recordingIndicator, uploadLibraryVideo } from './video-upload.js';
+import { checkRecording, processingPicker, recordingIndicator, uploadLibraryVideo } from './video-upload.js';
 
 initializeLanguage();
 
@@ -20,7 +20,8 @@ const pagination = element('library-pagination');
 const fileInput = element<HTMLInputElement>('library-file');
 const uploadButton = element<HTMLButtonElement>('library-upload');
 const recording = recordingIndicator('library');
-uploadButton.parentElement!.after(recording.note);
+const processing = processingPicker();
+uploadButton.parentElement!.after(processing.control, recording.note);
 const uploadMessage = element('library-upload-message');
 const uploadError = element('library-upload-error');
 const aliasDialog = element<HTMLDialogElement>('library-alias-dialog');
@@ -116,7 +117,7 @@ async function loadLibrary(returnToPreviousPage = false) {
 
 async function upload(file: File) {
   if (uploadButton.disabled) return;
-  fileInput.disabled = uploadButton.disabled = true;
+  fileInput.disabled = uploadButton.disabled = processing.select.disabled = true;
   recording.set();
   showLine(uploadError);
   try {
@@ -124,7 +125,7 @@ async function upload(file: File) {
     const selection = await checkRecording(file);
     if (!selection) return showLine(uploadMessage);
     recording.set(selection.mode);
-    const result = await uploadLibraryVideo(selection, text => showLine(uploadMessage, text));
+    const result = await uploadLibraryVideo(selection, text => showLine(uploadMessage, text), processing.select.value);
     recording.match(result.video.durationMs);
     showLine(uploadMessage, result.reused ? '视频已在资料库中，已直接复用。' : '视频已加入资料库。');
     await loadLibrary();
@@ -132,7 +133,7 @@ async function upload(file: File) {
     showLine(uploadMessage);
     showLine(uploadError, error instanceof Error ? error.message : '无法上传视频到资料库，请重试。');
   } finally {
-    fileInput.disabled = uploadButton.disabled = false;
+    fileInput.disabled = uploadButton.disabled = processing.select.disabled = false;
   }
 }
 

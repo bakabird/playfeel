@@ -5,6 +5,7 @@ import { pipeline } from 'node:stream/promises';
 import { mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { prepareMedia } from './prepare-media.mjs';
 
 const run = promisify(execFile);
 const root = resolve(import.meta.dirname, '..');
@@ -79,9 +80,9 @@ async function setup(task) {
   }
   if (task) throw new Error('初始化选项无效。');
   if (Number(process.versions.node.split('.')[0]) < 24) throw new Error('请使用 Node.js 24 或更高版本。');
-  const { stdout } = await run(process.env.TOTOLOOK_FFMPEG || 'ffmpeg', ['-hide_banner', '-encoders']);
-  if (!/\blibx264\b/.test(stdout) || !/\baac\b/.test(stdout)) throw new Error('FFmpeg 需要支持 libx264 和 AAC。');
-  await run(process.env.TOTOLOOK_FFPROBE || 'ffprobe', ['-version']);
+  if (await prepareMedia() !== 'ok') {
+    throw new Error('需要支持 libx264 和 AAC 的 FFmpeg 及 ffprobe。请重试，或指定 TOTOLOOK_FFMPEG 和 TOTOLOOK_FFPROBE。');
+  }
   const { instance } = await WebAssembly.instantiate(await readFile(join(root, 'blood/audio.wasm')));
   if (!instance.exports.peak || !instance.exports.rises || !instance.exports.pcm_offset) throw new Error('缺少 Blood 声音分析模块。');
   console.log('基础依赖可用。运行 npm run doctor 检查 OMP 与模型。');

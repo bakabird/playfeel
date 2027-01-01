@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { isLongRecording, LIBRARY_VIDEO_ENCODING, MAX_LONG_UPLOAD_BYTES, MAX_UPLOAD_BYTES } from '../contracts.js';
-import type { LibraryPage, LibraryVideo, TestbenchVideo } from '../contracts.js';
+import type { LibraryPage, LibraryVideo, TestbenchVideo, VideoUploadMode } from '../contracts.js';
 import { VideoArchive } from './archive.js';
 import { MAX_LONG_LIBRARY_BYTES, prepareVideo } from './media.js';
 import { InputError } from './process.js';
@@ -172,11 +172,13 @@ export class VideoLibrary {
   }
 
   async save(id: string, digest: string, path: string, dir: string, fileName: string, signal: AbortSignal,
-    encoding?: NonNullable<LibraryVideo['encoding']>, mode: 'short' | 'long' = 'short') {
+    encoding?: NonNullable<LibraryVideo['encoding']>, mode: VideoUploadMode = 'short') {
     const long = mode === 'long';
-    if (long) {
-      if (id !== digest || encoding !== LIBRARY_VIDEO_ENCODING) throw new InputError('长录像上传参数无效。');
-      if ((await stat(path)).size > MAX_LONG_UPLOAD_BYTES) throw new InputError('长录像原文件超过 8 GiB。');
+    if (mode !== 'short') {
+      if (id !== digest || encoding !== LIBRARY_VIDEO_ENCODING) throw new InputError('录像上传模式无效。');
+      if ((await stat(path)).size > MAX_LONG_UPLOAD_BYTES) {
+        throw new InputError(long ? '长录像原文件超过 8 GiB。' : '短录像原文件超过 8 GiB。');
+      }
     }
     const hash = createHash('sha256');
     for await (const bytes of createReadStream(path, { signal })) hash.update(bytes);

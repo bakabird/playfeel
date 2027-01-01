@@ -6,13 +6,15 @@
 
 1. 安装 [Node.js 24](https://nodejs.org/en/download) 和随附的 npm。
 2. [下载项目 ZIP](https://github.com/bakabird/playfeel/archive/refs/heads/main.zip)，解压后打开项目文件夹。
-3. 按系统打开下表中的启动器。首次启动会联网下载基础依赖，然后打开浏览器。
+3. 按系统打开下表中的启动器。首次启动会联网准备依赖，然后打开浏览器。
 
 | 系统 | 启动方式 |
 | --- | --- |
 | Windows | 双击 `Playfeel.cmd` |
 | macOS | 双击 `Playfeel.command` |
 | Linux | 右键点击 `Playfeel.sh`，选择「作为程序运行」。必要时先在文件属性中允许执行 |
+
+启动器和初始化向导会复用现有的 FFmpeg 和 ffprobe。缺少的工具会下载到项目的 `.cache/runtime/`。两项合计约 57～133 MiB，具体取决于系统。游感不会修改系统路径。[查看下载来源或跳过下载](docs/guide.md#视频工具)
 
 **想先看效果？** 首次打开时，关闭「评测设置」，点 **查看评测示例**。你会看到《灯塔快递》第一关的短评和体验问题。这份虚构示例无需录像、FFmpeg 或模型账号。
 
@@ -39,19 +41,23 @@
 - **先看示例** 会跳过模型配置。
 - **评测自己的游戏** 会检查视频工具，读取 OMP 中的图文模型。选择模型和思考档位后，确认保存。工具还没装好时，可以稍后再配置。
 
-也可以继续用 `npm start`，然后手动打开窗口显示的地址。默认地址是 [http://127.0.0.1:4380](http://127.0.0.1:4380)。
+用 `./setup --yes` 可直接准备依赖和视频工具，跳过模型配置。只想看示例时，可用 `./setup --yes --skip-media-download`。Windows 把 `./setup` 换成 `.\setup.cmd`。
+
+也可以继续用 `npm start`，然后手动打开窗口显示的地址。默认地址是 [http://127.0.0.1:4380](http://127.0.0.1:4380)。`npm start` 和 `./run` 不会自动下载视频工具。
 
 ## 评测自己的游戏
 
-下面的工具装在运行游感的电脑上。使用另一台设备打开网页时，无需重复安装。
+下面的工具只需装在运行游感的电脑上。另一台设备可通过 [SSH 转发](docs/guide.md#通过-ssh-访问)访问同一份资料库和评测记录。
 
-### 1. 安装视频工具和模型客户端
+### 1. 安装模型客户端
 
-| 系统 | 安装 FFmpeg | 安装 Oh My Pi（OMP） |
+如果「评测设置」显示 `FFmpeg · ffprobe`，只需安装 Oh My Pi（OMP）。视频工具下载失败时，可按最后一列手动安装。
+
+| 系统 | 安装 Oh My Pi（OMP） | 手动安装视频工具（可选） |
 | --- | --- | --- |
-| macOS · Homebrew | `brew install ffmpeg` | `brew install can1357/tap/omp` |
-| Linux · Ubuntu | `sudo apt update && sudo apt install ffmpeg` | [官方 Linux 安装步骤](https://github.com/can1357/oh-my-pi#install) |
-| Windows · PowerShell | `winget install Gyan.FFmpeg` | [官方 Windows 安装步骤](https://github.com/can1357/oh-my-pi#install) |
+| macOS · Homebrew | `brew install can1357/tap/omp` | `brew install ffmpeg` |
+| Linux · Ubuntu | [官方 Linux 安装步骤](https://github.com/can1357/oh-my-pi#install) | `sudo apt update && sudo apt install ffmpeg` |
+| Windows · PowerShell | [官方 Windows 安装步骤](https://github.com/can1357/oh-my-pi#install) | `winget install Gyan.FFmpeg` |
 
 在新终端运行以下命令，按提示连接自己的模型提供方。选择支持**图片、文字和工具调用**的模型。账号凭据在 OMP 中配置。
 
@@ -69,9 +75,10 @@ omp setup
 
 点 **选择视频**，建议先试一段 3～5 分钟的 MP4。保留 **速评 · 10 分钟**，等录像入库后点 **开始分析**。报告完成后，点击体验问题中的证据回看原片。也可以从「请求记录」重新打开报告。
 
-- 支持 MP4、MOV、WebM，最长 2 小时。游感自动选择短录像或长录像流程。
+- 支持 MP4、MOV、WebM，最长 2 小时。10 分钟以内的录像，本机访问默认用原生 FFmpeg 压缩。通过远程域名访问时，浏览器先用 FFmpeg.wasm 压缩再上传。
+- 首页和资料库的「录像处理」可切换处理方式。浏览器会记住选择。超过 10 分钟的录像始终上传原片。原片上传上限为 8 GiB，短录像压缩后上限为 250 MiB。[了解处理方式](docs/guide.md#资料库)
 - 速评适合先找具体问题。深评还会分析多个场景之间的联系。10 分钟和 60 分钟均为目标用时。
-- 录像和报告默认保存在本机。评测会把所需画面和文字发给模型提供方，可能产生费用。请确认你有权处理这些内容。
+- 录像和报告默认保存在运行游感的电脑上。评测会把所需画面和文字发给模型提供方，可能产生费用。请确认你有权处理这些内容。
 
 ## 遇到问题
 
@@ -83,7 +90,7 @@ omp setup
 | 浏览器没有自动打开 | 手动打开启动窗口显示的本机地址 |
 | 端口 4380 被占用 | 桌面启动器会自动换端口。终端可运行 `./run --port 0`，Windows 用 `.\run.cmd --port 0` |
 | 依赖下载中断或版本不匹配 | 恢复网络后运行 `npm ci --omit=dev`，再运行 `npm start`。这会重建项目依赖 |
-| 找不到视频工具 | 在启动游感的终端检查 `ffmpeg -version` 和 `ffprobe -version`，确认两者都能运行 |
+| 视频工具下载失败 | 可先看示例。网络恢复后运行 `npm run setup` 重试，再重启游感。也可[手动指定路径](docs/guide.md#视频工具) |
 | OMP 没有列出模型 | 运行 `omp --version` 和 `omp setup`，再点「重新检查」。也可[手动配置模型](docs/guide.md#连接模型) |
 
 ## 更多用法

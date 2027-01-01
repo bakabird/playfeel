@@ -2,6 +2,7 @@ import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
+import { mediaTool } from './media-tools.mjs';
 
 const run = promisify(execFile);
 const scale = size => "scale=w='min(iw," + size + ")':h='min(ih," + size + ")':force_original_aspect_ratio=decrease";
@@ -22,7 +23,7 @@ const frameLimit = 250_000;
 const h264ReorderLimit = 16;
 
 async function scanRows(video, signal, packets, timeout, read) {
-  const child = spawn(process.env.TOTOLOOK_FFPROBE || 'ffprobe', [
+  const child = spawn(mediaTool('ffprobe'), [
     ...probeArgs, packets ? '-show_packets' : '-show_frames', '-show_entries',
     packets ? 'packet=pts,dts,duration,size,flags:packet_side_data=' : 'frame=best_effort_timestamp,duration,pkt_duration:frame_side_data=',
     '-of', 'compact', video,
@@ -82,7 +83,7 @@ async function packetFrames(video, signal, stream, format, timeUs) {
 }
 
 async function videoTimeline(video, signal) {
-  const { stdout } = await run(process.env.TOTOLOOK_FFPROBE || 'ffprobe', [
+  const { stdout } = await run(mediaTool('ffprobe'), [
     ...probeArgs, '-show_entries',
     'stream=index,time_base,start_pts,duration_ts,codec_name,codec_tag_string,is_avc,field_order,nb_frames:format=start_time,duration:format_tags=major_brand',
     '-of', 'json', video,
@@ -148,7 +149,7 @@ function locate(timeline, target) {
 
 async function decodeFrame(video, timeline, frame, signal, detailed) {
   async function extract(seek, filter) {
-    const { stdout } = await run(process.env.TOTOLOOK_FFMPEG || 'ffmpeg', [
+    const { stdout } = await run(mediaTool('ffmpeg'), [
       '-nostdin', '-v', 'error', '-protocol_whitelist', 'file,pipe', '-format_whitelist', 'mov',
       ...seek, '-i', video, '-map', '0:' + timeline.stream, '-filter_threads', '1',
       '-vf', filter + ',' + scale(detailed ? 1280 : 960), '-frames:v', '1', '-fps_mode', 'passthrough',

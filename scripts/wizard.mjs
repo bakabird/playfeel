@@ -1,6 +1,7 @@
 import { emitKeypressEvents, createInterface, clearScreenDown, cursorTo, moveCursor } from 'node:readline';
 import { stdin, stdout } from 'node:process';
 import { bootstrap } from './bootstrap.mjs';
+import { prepareMedia } from './prepare-media.mjs';
 
 const interactive = Boolean(stdin.isTTY && stdout.isTTY && process.env.TERM !== 'dumb');
 const color = interactive && !process.env.NO_COLOR;
@@ -146,12 +147,14 @@ async function chooseModel() {
 
 async function wizard(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
-    console.log(setup + '  启动交互式初始化向导\n' + setup + ' --yes  仅准备基础环境，不调用 OMP 或修改模型设置');
+    console.log(setup + '  启动交互式初始化向导\n' + setup + ' --yes  仅准备基础环境，不调用 OMP 或修改模型设置\n  --skip-media-download  只检查现有视频工具，跳过下载');
     return;
   }
-  if (args.length > 1 || args.some(arg => arg !== '--yes')) throw new Error('未知参数。用 ' + setup + ' --help 查看用法。');
+  if (args.some(arg => !['--yes', '--skip-media-download'].includes(arg))) throw new Error('未知参数。用 ' + setup + ' --help 查看用法。');
   console.log('\n' + accent('  游感 Playfeel') + '  ·  初始化向导');
+  const download = !args.includes('--skip-media-download') && process.env.PLAYFEEL_SKIP_MEDIA_DOWNLOAD !== '1';
   console.log('  首次准备会下载项目依赖。不会安装系统软件或上传录像。');
+  if (download) console.log('  如果缺少 FFmpeg 或 ffprobe，向导会下载到项目目录。');
   step(1, '使用方式');
   const preview = args.includes('--yes') || await menu('打算怎样开始？', ['评测自己的游戏  ·  检查工具并选择模型', '先看示例  ·  跳过模型配置']) === 1;
   if (args.includes('--yes')) console.log('  仅准备基础环境。');
@@ -161,12 +164,13 @@ async function wizard(args) {
   if (peakEnergy(Buffer.of(1, 0), 1)?.energy !== 1) throw new Error('声音分析模块自检失败。请重新解压完整项目。');
   console.log('  ✓ Node.js ' + process.versions.node + ' · 项目依赖 · Blood 音频模块');
   step(3, '视频处理');
-  const { checkMedia } = await import('../dist/server/setup-check.js');
+  const report = text => console.log('  ' + text);
   let media;
   do {
-    media = await checkMedia();
+    media = await prepareMedia({ download, report });
     console.log('  ' + mediaHelp(media));
-  } while (!preview && media !== 'ok' && await menu('安装视频工具后可重新检查。', ['继续，稍后再安装', '重新检查视频工具']));
+    if (media !== 'ok') report('可用 TOTOLOOK_FFMPEG 和 TOTOLOOK_FFPROBE 指定路径，再运行向导。');
+  } while (!preview && media !== 'ok' && await menu('怎样继续？', ['继续，稍后再安装', download ? '重新检查并下载' : '重新检查视频工具']));
   step(4, '评测模型');
   const model = preview ? undefined : await chooseModel();
   console.log(model ? '  ✓ ' + model : '  保留现有模型配置。可在首页点「评测设置」。');

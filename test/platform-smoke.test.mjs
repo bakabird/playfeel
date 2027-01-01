@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { mediaTool } from '../scripts/media-tools.mjs';
 import { QUICK_ANALYSIS_TIER } from '../dist/contracts.js';
 import { replay, submission, upload } from './fixtures/home-plan.mjs';
 
@@ -70,7 +71,7 @@ test('portable install uploads an MP4 and delivers a reviewed quick report using
   assert.equal((await server.json('/api/model-settings')).defaultModelId, 'mock/default');
   assert.equal((await fetch(base + '/api/model-settings', { method: 'PUT', headers, body })).status, 409);
   const file = join(dir, 'sample.mp4');
-  await run(process.env.TOTOLOOK_FFMPEG || 'ffmpeg', [
+  await run(mediaTool('ffmpeg'), [
     '-nostdin', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=128x96:r=10:d=3',
     '-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=48000:duration=2,adelay=1000',
     '-c:v', 'libx264', '-c:a', 'aac', '-t', '3', file,

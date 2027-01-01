@@ -2,8 +2,18 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
-import { LIBRARY_VIDEO_ENCODING, MAX_LONG_UPLOAD_BYTES, VIDEO_HASHER, VIDEO_LIBRARY_PATH, VIDEO_TRANSFER_DIGEST_HEADER } from '../dist/contracts.js';
-import { checkRecording, recordingIndicator, uploadLibraryVideo, videoFileError } from '../dist/client/video-upload.js';
+import { LIBRARY_VIDEO_ENCODING, MAX_LONG_UPLOAD_BYTES, VIDEO_HASHER, VIDEO_LIBRARY_PATH, VIDEO_SOFTWARE_TRANSCODER, VIDEO_TRANSFER_DIGEST_HEADER } from '../dist/contracts.js';
+import { requestId } from '../dist/client/http.js';
+import { checkRecording, processingPicker, recordingIndicator, uploadLibraryVideo, uploadMode, videoFileError } from '../dist/client/video-upload.js';
+
+function temporaryGlobal(t, name, value) {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+  Object.defineProperty(globalThis, name, { configurable: true, value });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, name, previous);
+    else delete globalThis[name];
+  });
+}
 
 function mediaControls(t, durations = [], choices = []) {
   const probes = [];
@@ -67,16 +77,135 @@ test('recording selection reads local metadata before hashing and chooses both i
   assert.ok(probes.every(item => item.released && item.onloadedmetadata === null && item.onerror === null));
 });
 
-test('file validation runs before probing, and only long recordings have the 8 GiB source limit', async t => {
+test('file validation runs before probing, and the 8 GiB limit applies to uploads of originals', async t => {
   const { probes } = mediaControls(t, [600, 700]);
   await assert.rejects(checkRecording(new File([], 'empty.mov')), /非空/);
   await assert.rejects(checkRecording(new File(['a'], 'video.txt')), /MP4/);
   assert.equal(probes.length, 0);
   const file = { name: 'input.webm', size: MAX_LONG_UPLOAD_BYTES + 1 };
   assert.equal(videoFileError({ name: file.name, size: MAX_LONG_UPLOAD_BYTES }, 'long'), undefined);
+  assert.equal(videoFileError({ name: file.name, size: MAX_LONG_UPLOAD_BYTES }, 'short-source'), undefined);
+  assert.equal(videoFileError(file, 'short'), undefined);
+  await assert.rejects(uploadLibraryVideo({ file, mode: 'short' }, () => {}, 'server'), /短录像原文件超过 8 GiB/);
   t.mock.method(URL, 'createObjectURL', () => 'blob:test');
   assert.equal((await checkRecording(file)).mode, 'short');
   await assert.rejects(checkRecording(file), /8 GiB/);
+});
+
+test('auto matches only local hosts, overrides work on both sides, and long recordings always stay native', () => {
+  const local = ['127.0.0.1', 'localhost', '[::1]'];
+  const remote = ['192.168.0.5', '100.90.18.7', 'playfeel.ts.net', '[fd7a::1]', 'localhost.example.com', 'review.example.com'];
+  for (const host of [...local, ...remote]) {
+    assert.equal(uploadMode('short', 'auto', host), local.includes(host) ? 'short-source' : 'short');
+    assert.equal(uploadMode('short', 'server', host), 'short-source');
+    assert.equal(uploadMode('short', 'browser', host), 'short');
+    for (const choice of ['auto', 'browser', 'server']) assert.equal(uploadMode('long', choice, host), 'long');
+  }
+});
+
+test('upload controls share the choice on this origin and remain usable if browser storage is unavailable', t => {
+  mediaControls(t);
+  temporaryGlobal(t, 'Option', class { setAttribute() {} });
+  temporaryGlobal(t, 'window', new EventTarget());
+  temporaryGlobal(t, 'location', { hostname: 'localhost' });
+  let saved;
+  temporaryGlobal(t, 'localStorage', {
+    setItem(key, value) { saved = [key, value]; },
+    getItem(key) { return saved?.[0] === key ? saved[1] : null; },
+  });
+  const { select, control } = processingPicker();
+  assert.equal(select.value, 'auto');
+  assert.match(control.children[2].textContent, /上传原片.*8 GiB/);
+  select.value = 'browser';
+  select.dispatchEvent(new Event('change'));
+  assert.match(control.children[2].textContent, /浏览器.*超过 10 分钟.*原片/);
+  assert.equal(processingPicker().select.value, 'browser');
+  select.disabled = true;
+  saved[1] = 'server';
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: saved[0] }));
+  assert.equal(select.value, 'browser');
+  select.disabled = false;
+  saved[1] = 'invalid';
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: saved[0] }));
+  assert.equal(select.value, 'auto');
+  localStorage.getItem = localStorage.setItem = () => { throw new Error('unavailable'); };
+  const next = processingPicker();
+  next.select.value = 'browser';
+  next.select.dispatchEvent(new Event('change'));
+  assert.match(next.control.children[2].textContent, /浏览器/);
+});
+
+test('HTTP clients can hash small sources and submit analysis when secure context APIs are missing', async t => {
+  const hooks = registerHooks({ resolve(specifier, context, next) {
+    return next(specifier === VIDEO_HASHER + '/sha2.js' ? '@noble/hashes/sha2.js' : specifier, context);
+  } });
+  t.after(() => hooks.deregister());
+  temporaryGlobal(t, 'crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });
+  temporaryGlobal(t, 'location', { hostname: '192.168.0.12' });
+  assert.match(requestId(), /^[a-f0-9]{8}(-[a-f0-9]{4})-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  const file = new File(['original'], 'clip.mov');
+  const id = createHash('sha256').update('original').digest('hex');
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    requests.push(url);
+    return Response.json({ video: { id, durationMs: 1000 } });
+  });
+  for (const choice of ['auto', 'server']) {
+    assert.ok((await uploadLibraryVideo({ file, mode: 'short' }, () => {}, choice)).reused);
+  }
+  const base = VIDEO_LIBRARY_PATH + '/' + id + '/upload?encoding=' + LIBRARY_VIDEO_ENCODING;
+  assert.deepEqual(requests, [base, base + '&mode=short-source']);
+});
+
+test('a local short recording resumes the original at its verified offset and waits for the native encoder', async t => {
+  temporaryGlobal(t, 'location', { hostname: '127.0.0.1' });
+  const file = new File(['original'], 'clip.mov');
+  const id = createHash('sha256').update('original').digest('hex');
+  const endpoint = VIDEO_LIBRARY_PATH + '/' + id + '/upload?encoding=' + LIBRARY_VIDEO_ENCODING + '&mode=short-source';
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(url, endpoint);
+    return Response.json({ size: file.size, digest: id, offset: 3 });
+  });
+  let sent;
+  temporaryGlobal(t, 'XMLHttpRequest', class {
+    upload = {};
+    headers = new Headers();
+    open(method, url) {
+      assert.equal(method, 'PUT');
+      assert.equal(url, endpoint + '&offset=3&size=8');
+    }
+    setRequestHeader(key, value) { this.headers.set(key, value); }
+    send(body) {
+      sent = body;
+      assert.equal(this.headers.get(VIDEO_TRANSFER_DIGEST_HEADER), id);
+      this.upload.onload();
+      this.status = 200;
+      this.response = { video: { id }, offset: file.size };
+      this.onload();
+      this.onloadend();
+    }
+  });
+  const messages = [];
+  const result = await uploadLibraryVideo({ file, mode: 'short' }, text => messages.push(text));
+  assert.equal(result.reused, false);
+  assert.equal(await sent.text(), 'ginal');
+  assert.match(messages.at(-1), /服务端.*短录像/);
+});
+
+test('a failed browser encoder never falls back to transferring the original', async t => {
+  const hooks = registerHooks({ resolve(specifier, context, next) {
+    if (specifier === VIDEO_SOFTWARE_TRANSCODER + '/index.js') throw new Error('encoder unavailable');
+    return next(specifier, context);
+  } });
+  t.after(() => hooks.deregister());
+  temporaryGlobal(t, 'location', { hostname: '127.0.0.1' });
+  const file = new File(['private'], 'private.mov');
+  const fetch = t.mock.method(globalThis, 'fetch', async url => {
+    assert.doesNotMatch(url, /mode=/);
+    return Response.json({}, { status: 410 });
+  });
+  await assert.rejects(uploadLibraryVideo({ file, mode: 'short' }, () => {}, 'browser'), /浏览器无法压缩/);
+  assert.equal(fetch.mock.callCount(), 1);
 });
 
 test('an unreadable duration asks once per file, supports cancellation and never overrides the next detected mode', async t => {

@@ -5,13 +5,13 @@ import { setupGuide } from './setup-guide.js';
 import { planName, planPicker, planStages, researchReader } from './home-plan.js';
 import { PLAN_HEADER, ANALYSIS_JOB_ID, ANALYSIS_PREFILL_QUERY, isAnalysisFinished, isProblemVersion, JOB_ID_HEADER, LIBRARY_VIDEO_ID, VIDEO_LIBRARY_PATH } from '../contracts.js';
 import type { AnalysisPlanChoice, AnalysisParameterPrefill, AnalysisQueue, AnalysisReplay, AngleReport, CommentaryReport, AngleReviewResults, Evidence, JobView, LibraryVideo, ModelSettings, PreferredVariant, RecommendationSummary, Report, Review, ReviewAngle } from '../contracts.js';
-import { ApiError, fetchJson, isConnectionError, readJson, retryDelay } from './http.js';
+import { ApiError, fetchJson, isConnectionError, readJson, requestId, retryDelay } from './http.js';
 import { currentLanguage, initializeLanguage, message, setText } from './i18n.js';
 import type { LocalizedText } from './i18n.js';
 import { problemGroups, problemOverview } from './report-reader.js';
 import { partialReviewNotice, problemTimeline, recommendationGroups, screenshotGallery } from './recommendations.js';
 import { createVideoThumbnails } from './video-thumbnails.js';
-import { checkRecording, libraryHeaders, libraryVideoUrl, recordingIndicator, uploadLibraryVideo } from './video-upload.js';
+import { checkRecording, libraryHeaders, libraryVideoUrl, processingPicker, recordingIndicator, uploadLibraryVideo } from './video-upload.js';
 import type { RecordingSelection } from './video-upload.js';
 
 initializeLanguage();
@@ -27,7 +27,8 @@ const screenshotCaption = element('recording-screenshot-caption');
 const screenshotImage = element<HTMLImageElement>('recording-screenshot-image');
 const stage = element('stage');
 const recording = recordingIndicator('home');
-stage.before(recording.note);
+const processing = processingPicker();
+stage.before(processing.control, recording.note);
 const dropZone = element('drop-zone');
 const chooseButton = element<HTMLButtonElement>('choose');
 const replaceButton = element<HTMLButtonElement>('replace');
@@ -178,7 +179,7 @@ async function saveLocalVideo(selection: RecordingSelection) {
   showLine(fileError);
   setBusy(true);
   try {
-    const uploaded = await uploadLibraryVideo(selection, text => showLine(libraryStatus, text));
+    const uploaded = await uploadLibraryVideo(selection, text => showLine(libraryStatus, text), processing.select.value);
     pendingRecording = undefined;
     showLine(libraryStatus, uploaded.reused ? '视频已在资料库中，已直接复用。' : '视频已加入资料库。');
     selectLibraryVideo(uploaded.video, objectURL);
@@ -247,6 +248,7 @@ async function chooseFile(file: File | undefined) {
 function setBusy(busy: boolean) {
   isBusy = busy;
   input.disabled = chooseButton.disabled = replaceButton.disabled = attachButton.disabled = busy;
+  processing.select.disabled = busy;
   retryUpload.disabled = busy;
   updateAnalysisControls();
 }
@@ -570,7 +572,7 @@ async function submitAnalysis(item: LibraryVideo) {
   metadata.set(PLAN_HEADER, JSON.stringify(plans.selection));
   models.apply(metadata);
   const signature = JSON.stringify([...metadata]);
-  const id = pendingJob?.signature === signature ? pendingJob.id : crypto.randomUUID();
+  const id = pendingJob?.signature === signature ? pendingJob.id : requestId();
   pendingJob = { signature, id };
   metadata.set(JOB_ID_HEADER, id);
   try {
@@ -838,7 +840,7 @@ async function attachVideo(file: File | undefined) {
   const endpoint = '/api/history/' + id + '/video';
   return withMediaTask(fileError, '无法关联原视频。', async () => {
     try {
-      const { video: item } = await uploadLibraryVideo(selection, text => showLine(libraryStatus, text));
+      const { video: item } = await uploadLibraryVideo(selection, text => showLine(libraryStatus, text), processing.select.value);
       const linked = await fetchJson<{ videoUrl: string }>(endpoint, '无法关联原视频。', {
         method: 'PUT', headers: libraryHeaders(item.id),
       });

@@ -114,6 +114,11 @@ html:lang(en) .brand-english { display: none; }
 .video-card .card-header, .library-shell .card-header { flex-wrap: wrap; }
 .recording-mode { margin-inline-start: auto; max-width: 100%; padding: 5px 10px; background: var(--accent-soft); color: var(--accent-hover); border-radius: 8px; font-size: .82rem; font-weight: 650; line-height: 1.5; }
 .recording-mode[data-mode="auto"] { color: var(--muted); background: var(--surface-raised); font-weight: 500; }
+.recording-processing { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 18px 14px; font-size: .875rem; }
+.recording-processing label { font-weight: 650; }
+.recording-processing select { min-height: 38px; padding: 5px 8px; border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); }
+.recording-processing select:enabled:hover { border-color: var(--accent); }
+.recording-processing span { flex: 1 1 210px; font-size: .8125rem; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
 .recording-choice .file-name { overflow-wrap: anywhere; white-space: normal; }
 .recording-choice-actions { display: grid; gap: 10px; }
 .recording-choice-actions button { white-space: normal; line-height: 1.5; }
@@ -294,6 +299,8 @@ progress::-webkit-progress-value { background: var(--accent); border-radius: 10p
 @media (max-width: 480px) {
   .shell { width: calc(100% - 24px); }
   .card-header { min-height: 55px; padding-inline: 12px; }
+  .recording-processing { margin-inline: 12px; }
+  .recording-processing select { min-height: 42px; font-size: 1rem; }
   .video-stage { margin-inline: 10px; }
   .video-actions { gap: 8px; padding-inline: 12px; }
   .media-note { margin-inline: 12px; text-wrap: pretty; }

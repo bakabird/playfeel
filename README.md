@@ -5,7 +5,7 @@
 ## 先打开游感
 
 1. 安装 [Node.js 24](https://nodejs.org/en/download) 和随附的 npm。
-2. 下载并解压项目。在包含 `package.json` 的文件夹打开终端。
+2. [下载项目 ZIP](https://github.com/bakabird/playfeel/archive/refs/heads/main.zip) 并解压。在包含 `package.json` 的文件夹打开终端。
 3. 运行下面这条命令。首次启动需要联网下载基础依赖。
 
 ```sh
@@ -74,7 +74,7 @@ omp setup
 
 日常评测无需安装测试台。开发者首次使用测试台时，先运行 `npm ci --include=dev`，再运行 `npm run dev`。详见[开发与验证](docs/guide.md#验证安装和开发)。
 
-本机验证环境为 macOS Apple Silicon。仓库提供 [Windows、Linux 和 macOS 启动测试](.github/workflows/platform-smoke.yml)。Windows 和 Linux 仍待原生环境验证。
+Windows、Linux（Ubuntu）和 macOS 均通过[首次启动和 15 项核心测试](https://github.com/bakabird/playfeel/actions/runs/53095418149)。测试使用真实 FFmpeg 处理有声录像，使用模拟模型验证速评、双审和归档。可在 [GitHub Actions](https://github.com/bakabird/playfeel/actions/workflows/platform-smoke.yml) 查看最新结果。
 
 ## 许可证
 

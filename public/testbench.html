@@ -1,0 +1,212 @@
+  <main class="shell settings-shell testbench-shell">
+    <section class="intro" aria-labelledby="testbench-title">
+      <h1 id="testbench-title" data-i18n>测试台</h1>
+      <nav class="testbench-nav" aria-label="测试台导航" data-i18n-attrs="aria-label">
+        <a id="testbench-tests-tab" href="#tests" data-i18n>测试项</a>
+        <a id="testbench-plans-tab" href="#plans" data-i18n>分析方案</a>
+        <a id="testbench-recent-tab" class="bench-recent-link" href="#recent-runs" data-i18n>最近运行</a>
+        <a id="testbench-warehouse-tab" href="#warehouse" data-i18n>仓库</a>
+      </nav>
+    </section>
+    <p id="testbench-status" class="settings-status" role="status" data-i18n>正在读取测试台…</p>
+    <p id="testbench-error" class="settings-status error" role="alert" hidden></p>
+
+    <div id="testbench-plans" class="testbench-panel" hidden></div>
+    <div id="testbench-tests" class="testbench-panel" hidden>
+      <section class="card" aria-labelledby="testbench-form-title">
+        <header class="card-header">
+          <h2 id="testbench-form-title" data-i18n>测试项</h2>
+          <select id="testbench-flow" aria-labelledby="testbench-form-title"></select>
+        </header>
+        <div class="bench-subbar">
+          <nav class="bench-subnav" aria-label="测试项导航" data-i18n-attrs="aria-label">
+            <a id="testbench-sub-run" href="#tests" data-i18n>运行</a>
+            <a id="testbench-sub-config" href="#tests-config" data-i18n>配置</a>
+            <a id="testbench-sub-scorers" href="#tests-scorers" data-i18n>打分器</a>
+            <a id="testbench-sub-export" href="#tests-export">Promptfoo</a>
+          </nav>
+          <button id="testbench-save" class="button button-quiet" type="button" data-i18n>保存为共享默认配置</button>
+        </div>
+        <div class="settings-content bench-editor">
+          <p id="testbench-form-status" class="settings-status" role="status" hidden></p>
+          <p id="testbench-form-error" class="settings-status error" role="alert" hidden></p>
+          <form id="testbench-run-form" novalidate>
+            <fieldset id="testbench-run-fields" class="testbench-fields">
+              <legend class="visually-hidden" data-i18n>运行配置</legend>
+              <section id="testbench-edit-run" class="testbench-fields" data-bench-view="run" aria-labelledby="testbench-sub-run">
+                <div class="bench-shelf-summary">
+                  <dl>
+                    <div><dt data-i18n>输入货架</dt><dd id="testbench-input-name"></dd></div>
+                    <div><dt data-i18n>输出货架</dt><dd id="testbench-output-name"></dd></div>
+                  </dl>
+                  <a href="#tests-config" data-i18n>配置货架</a>
+                </div>
+                <div class="testbench-list-box">
+                  <div class="testbench-row">
+                    <div class="bench-list-heading"><h3 data-i18n>输入录像</h3><span id="testbench-selection-count" aria-live="polite"></span></div>
+                    <div class="settings-actions">
+                      <button id="testbench-select-all" class="button button-quiet" type="button" data-i18n>全选</button>
+                      <button id="testbench-start" class="button button-primary" type="submit" data-i18n>运行</button>
+                    </div>
+                  </div>
+                  <div id="testbench-input-videos" class="testbench-picker"></div>
+                </div>
+                <section id="testbench-material-inputs" class="testbench-fields" hidden>
+                  <p class="settings-hint" data-i18n>选定的物料版本仅用于本次运行。共享配置只保存货架，Promptfoo 仍使用原始录像。</p>
+                </section>
+                <fieldset class="tuning-options tuning-models">
+                  <legend data-i18n>运行模型</legend>
+                  <div id="testbench-generation-models" class="testbench-scorer-list"></div>
+                  <button id="testbench-add-generation-model" class="button button-quiet" type="button" data-i18n>添加模型</button>
+                </fieldset>
+                <div id="testbench-config" class="prompt-fields"></div>
+              </section>
+              <section id="testbench-edit-config" class="testbench-fields" data-bench-view="config" aria-labelledby="testbench-sub-config" hidden>
+                <div class="testbench-pair">
+                  <label><span data-i18n>原始录像（必需）</span><select id="testbench-input" required></select></label>
+                  <label><span data-i18n>输出货架</span><select id="testbench-output" required></select></label>
+                </div>
+                <div id="testbench-input-shelves" class="testbench-pair" hidden></div>
+              </section>
+              <section id="testbench-scorers" class="testbench-fields" data-bench-view="scorers" aria-labelledby="testbench-sub-scorers" hidden></section>
+            </fieldset>
+          </form>
+          <form id="tuning-export-form" class="testbench-fields" data-bench-view="export" aria-labelledby="testbench-sub-export" hidden>
+            <fieldset id="tuning-settings" class="testbench-fields">
+              <fieldset class="tuning-options tuning-models">
+                <legend data-i18n>生成模型</legend>
+                <div id="tuning-models" class="testbench-scorer-list"></div>
+                <button id="tuning-add-model" type="button" class="button button-quiet" data-i18n>添加模型</button>
+              </fieldset>
+              <fieldset class="tuning-options tuning-models">
+                <legend data-i18n>提示词版本</legend>
+                <div id="tuning-prompts" class="testbench-scorer-list"></div>
+                <button id="tuning-add-prompt" type="button" class="button button-quiet" data-i18n>添加提示词</button>
+              </fieldset>
+              <fieldset class="tuning-options">
+                <legend data-i18n>测试用例</legend>
+                <div class="testbench-row tuning-toolbar">
+                  <span id="tuning-case-count" aria-live="polite"></span>
+                  <div class="settings-actions">
+                    <button id="tuning-select-all" type="button" class="button button-quiet" data-i18n>全选</button>
+                    <button id="tuning-clear-cases" type="button" class="button button-quiet" data-i18n>清空</button>
+                  </div>
+                </div>
+                <div id="tuning-videos" class="testbench-picker"></div>
+              </fieldset>
+              <div class="testbench-pair">
+                <fieldset class="tuning-options">
+                  <legend data-i18n>打分器</legend>
+                  <div id="tuning-scorers" class="testbench-picker"></div>
+                </fieldset>
+                <fieldset class="tuning-options">
+                  <legend data-i18n>提示词打分器</legend>
+                  <div id="tuning-prompt-scorers" class="testbench-picker"></div>
+                </fieldset>
+              </div>
+              <div id="tuning-matrix" class="tuning-matrix"></div>
+              <div class="testbench-inline-form">
+                <label><span data-i18n>达标条件（各组合首次评分均大于）</span><input id="tuning-threshold" type="number" min="0" max="99" value="85" required></label>
+                <button id="tuning-download" type="button" class="button button-quiet" data-i18n>下载实验包</button>
+              </div>
+              <p id="tuning-error" class="settings-status error" role="alert" hidden></p>
+              <p id="tuning-hint" class="settings-status" role="status" hidden></p>
+            </fieldset>
+            <label class="prompt-field" for="tuning-yaml">
+              <span data-i18n>Promptfoo YAML 预览</span>
+              <textarea id="tuning-yaml" class="tuning-yaml" rows="12" spellcheck="false" wrap="off" readonly></textarea>
+            </label>
+            <p id="tuning-yaml-hint" class="settings-hint" hidden data-i18n>可直接编辑实验名称和提示词的名称及正文。</p>
+            <div class="testbench-row tuning-toolbar">
+              <p class="settings-hint"><span data-i18n>应用后运行</span> <code id="tuning-command">npm run eval:video</code></p>
+              <div class="settings-actions">
+                <a id="tuning-open" href="{{promptfooSetup}}" class="button button-quiet" target="_blank" rel="noopener" data-i18n>打开 Promptfoo</a>
+                <button id="tuning-edit-yaml" type="button" class="button button-quiet" disabled data-i18n>编辑 YAML</button>
+                <button id="tuning-apply" type="button" class="button button-primary" disabled data-i18n>应用</button>
+              </div>
+            </div>
+            <p id="tuning-yaml-status" class="settings-status" role="status" hidden></p>
+            <p id="tuning-yaml-error" class="settings-status error" role="alert" hidden></p>
+          </form>
+        </div>
+      </section>
+
+      <section id="recent-runs" class="card" aria-labelledby="testbench-runs-title">
+        <header class="card-header">
+          <h2 id="testbench-runs-title" tabindex="-1" data-i18n>最近运行</h2>
+          <div class="settings-actions">
+            <button id="testbench-repeat" class="button button-quiet" type="button" hidden data-i18n>按原配置再运行</button>
+            <button id="testbench-refresh" class="button button-quiet" type="button" data-i18n>刷新</button>
+          </div>
+        </header>
+        <div class="settings-content">
+          <p id="testbench-run-status" class="settings-status" role="status" hidden></p>
+          <p id="testbench-repeat-status" class="settings-status" role="status" hidden></p>
+          <select id="testbench-runs" aria-labelledby="testbench-runs-title" hidden></select>
+          <p id="testbench-run-progress" class="bench-progress" hidden></p>
+          <ul id="testbench-run-items" class="testbench-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <div id="testbench-warehouse" class="testbench-panel" hidden>
+      <section class="card bench-shelves" aria-labelledby="testbench-shelves-title">
+        <header class="card-header">
+          <h2 id="testbench-shelves-title" data-i18n>仓库</h2>
+        </header>
+        <div class="settings-content">
+          <label class="bench-shelf-field"><span data-i18n>当前货架</span><select id="testbench-shelf"></select></label>
+          <details id="testbench-create-shelf" class="bench-settings"><summary data-i18n>创建货架</summary>
+            <form id="testbench-shelf-form" class="testbench-inline-form">
+              <label><span data-i18n>货架名称</span><input id="testbench-shelf-name" maxlength="60" required></label>
+              <button class="button button-primary" type="submit" data-i18n>创建货架</button>
+            </form>
+          </details>
+          <p id="testbench-shelf-status" class="settings-status" role="status" hidden></p>
+          <p id="testbench-shelf-error" class="settings-status error" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <section id="testbench-descriptions-card" class="card" aria-labelledby="testbench-descriptions-title" hidden>
+        <header class="card-header">
+          <h2 id="testbench-descriptions-title" data-i18n>研究物料</h2>
+          <button id="testbench-material-refresh" class="button button-quiet" type="button" data-i18n>刷新</button>
+        </header>
+        <div class="settings-content">
+          <div class="testbench-pair bench-material-filters">
+            <label><span data-i18n>原始录像</span><select id="testbench-material-video"></select></label>
+            <label><span data-i18n>物料类型</span><select id="testbench-material-type">
+              <option value="" data-i18n>全部类型</option>
+            </select></label>
+          </div>
+          <ul id="testbench-descriptions" class="testbench-list"></ul>
+          <div id="testbench-description-pages" class="settings-actions" hidden>
+            <button id="testbench-previous" class="button button-quiet" type="button" data-i18n>上一页</button>
+            <button id="testbench-next" class="button button-quiet" type="button" data-i18n>下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="testbench-videos-title">
+        <header class="card-header">
+          <h2 id="testbench-videos-title" data-i18n>视频</h2>
+          <a id="testbench-library-link" class="button button-quiet" href="/library" data-i18n>管理资料库</a>
+        </header>
+        <div class="settings-content">
+          <form id="testbench-add-form" class="testbench-inline-form" hidden>
+            <label><span data-i18n>资料库录像</span><select id="testbench-add-video" required></select></label>
+            <button id="testbench-add" class="button button-quiet" type="submit" data-i18n>加入货架</button>
+          </form>
+          <ul id="testbench-shelf-videos" class="testbench-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="testbench-result" class="card testbench-dialog" aria-labelledby="testbench-result-title">
+      <header class="card-header">
+        <h2 id="testbench-result-title" data-i18n>画面描述</h2>
+        <form method="dialog"><button class="button button-quiet" data-i18n>关闭</button></form>
+      </header>
+      <div id="testbench-result-content" class="settings-content"></div>
+    </dialog>
+  </main>

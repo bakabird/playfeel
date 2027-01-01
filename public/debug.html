@@ -1,0 +1,64 @@
+  <main class="shell settings-shell">
+    <section class="intro" aria-labelledby="debug-title">
+      <h1 id="debug-title" data-i18n>调试</h1>
+      <p data-i18n>在这里调整各档的评论输出。首页四个时间档的研究提示词固定。调优模式的「测试台 → 分析方案」仍可编辑 Lite、常规和 Ultra。</p>
+    </section>
+
+    <section class="card" aria-labelledby="prompt-title">
+      <header class="card-header">
+        <h2 id="prompt-title" data-i18n>提示词模板</h2>
+      </header>
+      <div class="settings-content">
+        <form id="prompt-form">
+          <fieldset id="prompt-fields" class="prompt-fields" disabled>
+            <legend class="visually-hidden" data-i18n>提示词模板</legend>
+            <fieldset class="prompt-stage" hidden disabled>
+              <legend data-i18n>画面观察</legend>
+              <div class="prompt-field">
+                <div class="prompt-field-heading">
+                  <label for="prompt-observation" data-i18n>系统提示词</label>
+                  <button id="restore-observation" class="button button-quiet" type="button" aria-label="恢复默认画面观察系统提示词" data-i18n-attrs="aria-label" data-i18n>恢复默认提示词</button>
+                </div>
+                <textarea id="prompt-observation" rows="4" required spellcheck="false"></textarea>
+                <p class="settings-hint" data-i18n>系统会追加取帧预算，要求先看一次总览，再按需取最多 60 帧。</p>
+              </div>
+              <div class="prompt-field">
+                <div class="prompt-field-heading">
+                  <label for="request-observation" data-i18n>请求内容</label>
+                  <button id="restore-request-observation" class="button button-quiet" type="button" aria-label="恢复默认画面观察请求内容" data-i18n-attrs="aria-label" data-i18n>恢复默认请求内容</button>
+                </div>
+                <p id="request-observation-note" class="settings-hint" data-i18n>此处编辑完整请求。点击下方占位符插入数据。在占位符前加反斜杠可保留原样。</p>
+                <textarea id="request-observation" rows="3" spellcheck="false" aria-describedby="request-observation-note"></textarea>
+                <ul id="request-observation-variables" class="prompt-variables" aria-label="画面观察请求占位符" data-i18n-attrs="aria-label"></ul>
+              </div>
+            </fieldset>
+            <fieldset class="prompt-stage">
+              <legend data-i18n>评论输出</legend>
+              <div class="prompt-field">
+                <div class="prompt-field-heading">
+                  <label for="prompt-commentary" data-i18n>系统提示词</label>
+                  <button id="restore-commentary" class="button button-quiet" type="button" aria-label="恢复默认评论输出系统提示词" data-i18n-attrs="aria-label" data-i18n>恢复默认提示词</button>
+                </div>
+                <textarea id="prompt-commentary" rows="8" required spellcheck="false"></textarea>
+                <p class="settings-hint" data-i18n>系统自动附加简化技术中文（STE）写作规则。概述短评和体验问题正文必须使用项目符号列表。每项只写一句，最多 40 字。概述最多 6 项。速评聚焦具体场景和影响。深评先做局部速评，再对照不同阶段，给出整体评价和改动建议。两轮共用研究材料，报告分组展示问题。作者可以用 read 回看 upload.mp4。</p>
+              </div>
+              <div class="prompt-field">
+                <div class="prompt-field-heading">
+                  <label for="request-commentary" data-i18n>请求内容</label>
+                  <button id="restore-request-commentary" class="button button-quiet" type="button" aria-label="恢复默认评论输出请求内容" data-i18n-attrs="aria-label" data-i18n>恢复默认请求内容</button>
+                </div>
+                <p id="request-commentary-note" class="settings-hint" data-i18n>此处编辑完整请求。点击下方占位符插入数据。在占位符前加反斜杠可保留原样。</p>
+                <textarea id="request-commentary" rows="7" spellcheck="false" aria-describedby="request-commentary-note"></textarea>
+                <ul id="request-commentary-variables" class="prompt-variables" aria-label="评论输出请求占位符" data-i18n-attrs="aria-label"></ul>
+              </div>
+            </fieldset>
+            <div class="settings-actions">
+              <button id="save-prompts" class="button button-primary" type="submit" data-i18n disabled>保存模板</button>
+            </div>
+          </fieldset>
+          <p id="prompt-status" class="settings-status" role="status" data-i18n>正在读取提示词模板…</p>
+          <p id="prompt-error" class="settings-status error" role="alert" hidden></p>
+        </form>
+      </div>
+    </section>
+  </main>

@@ -1,0 +1,257 @@
+
+  <main class="shell">
+    <section class="home-intro" aria-labelledby="title">
+      <div class="home-copy">
+        <h1 id="title" data-i18n>游感，AI 懂「好玩」吗？</h1>
+        <p data-i18n>基于多模态大模型的游戏体验评测工具</p>
+        <button type="button" id="show-example" aria-haspopup="dialog" data-i18n>查看评测示例</button>
+      </div>
+      <img class="mascot" src="/brand/peek.svg" alt="" width="136" height="136">
+    </section>
+
+    <dialog id="example" class="review-example" aria-labelledby="example-title">
+      <form method="dialog">
+        <header>
+          <span data-i18n>评测示例 · 虚构游戏片段</span>
+          <button class="button button-quiet" data-i18n>关闭</button>
+        </header>
+        <h2 id="example-title" data-i18n>《灯塔快递》第一关</h2>
+        <p data-i18n>玩家踩亮浮标，借水柱跳到下一座平台。连续踩中三个浮标，就能把包裹送到灯塔。</p>
+        <section>
+          <h3 data-i18n>短评</h3>
+          <p data-i18n>第二次起跳时，玩家没等水柱升到顶就向前冲了。浮标一亮就响起的那声汽笛，给了玩家提前起跳的信心。</p>
+        </section>
+        <section>
+          <h3><time datetime="PT34S">00:34</time> <span data-i18n>第三个浮标被浪花挡住了</span></h3>
+          <p data-i18n>落地的白色浪花盖住了浮标的亮光。玩家停了一拍，又踩了一次。试试让亮光显示在浪花前面，再看玩家能否一口气跳完三座平台。</p>
+        </section>
+      </form>
+    </dialog>
+
+    <div class="workbench">
+      <section class="card video-card" aria-labelledby="video-title">
+        <header class="card-header">
+          <h2 id="video-title" data-i18n>实机录像</h2>
+          <output id="recording-mode" class="recording-mode" data-mode="auto" data-i18n>自动识别时长</output>
+        </header>
+
+        <input type="file" id="file" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" hidden>
+
+        <div class="video-stage" id="stage">
+          <div class="drop-zone" id="drop-zone">
+            <svg class="clip-icon" viewBox="0 0 84 72" width="84" height="72" aria-hidden="true">
+              <rect x="8" y="13" width="59" height="43" rx="7" fill="white" stroke="currentColor" stroke-width="3" transform="rotate(-12 38 35)"/>
+              <rect x="16" y="17" width="60" height="44" rx="7" fill="currentColor"/>
+              <path d="M40 29L56 39L40 49Z" fill="white"/>
+            </svg>
+            <p class="drop-title" data-i18n>把录像拖到这里</p>
+            <p id="recording-formats" class="drop-hint" data-i18n>MP4 / WebM / MOV · 最长 2 小时</p>
+            <div class="video-source-actions">
+              <button class="button button-primary" id="choose" type="button" data-i18n>选择视频</button>
+              <a href="/library" data-library-picker class="button button-quiet" data-i18n>从资料库选择</a>
+            </div>
+          </div>
+          <div id="replay-placeholder" class="drop-zone" hidden>
+            <p class="drop-title" data-i18n>已恢复分析结果</p>
+            <p class="drop-hint" data-i18n>补选原视频后，即可播放录像。</p>
+            <button id="attach-video" class="button button-primary" type="button" data-i18n>补选原视频</button>
+          </div>
+          <div id="player" class="player" hidden>
+            <video id="video" controls playsinline preload="none" aria-label="游戏实机录像" data-i18n-attrs="aria-label"></video>
+          </div>
+        </div>
+
+        <div id="video-actions" class="video-actions" hidden>
+          <div class="file-info">
+            <p id="file-name" class="file-name"></p>
+            <p id="file-meta" class="file-meta"></p>
+          </div>
+          <div class="video-action-buttons">
+            <button id="replace" type="button" class="button button-quiet" data-i18n>换个视频</button>
+            <a href="/library" data-library-picker class="button button-quiet" data-i18n>从资料库选择</a>
+          </div>
+        </div>
+        <p id="file-error" class="error file-error" role="alert" hidden></p>
+        <p id="library-upload-status" class="media-note" role="status" hidden></p>
+        <button id="retry-library-upload" class="button button-quiet library-upload-retry" type="button" data-i18n hidden>重试上传</button>
+        <p class="media-note" data-i18n>分析会把画面截图和声音线索发给配置的 AI 模型。已完成的录像、反馈与请求记录保存在本机。</p>
+      </section>
+
+      <section id="report-card" class="card report-card" aria-labelledby="report-title">
+        <header class="card-header report-header">
+          <h2 id="report-title" tabindex="-1" data-i18n>分析设置</h2>
+          <div class="report-actions">
+            <span id="synthetic-label" class="synthetic-label" data-i18n hidden>AI 生成反馈</span>
+            <button id="edit-analysis" class="button button-quiet" type="button" hidden>调整分析设置</button>
+          </div>
+        </header>
+
+        <div id="analysis-params" class="analysis-params">
+          <label class="observation-model-field" for="analysis-plan">
+            <span data-i18n>分析方案 · 报告目标用时</span>
+            <select id="analysis-plan" aria-describedby="analysis-plan-hint" autocomplete="off"></select>
+            <span id="analysis-plan-hint" class="settings-hint" role="status" hidden></span>
+          </label>
+          <details class="model-options" id="model-options">
+            <summary data-i18n>模型与推理设置</summary>
+            <div id="fixed-research-field" class="observation-model-field" hidden>
+              <span data-i18n>研究模型 · 由方案指定</span>
+              <div id="fixed-research-models"></div>
+            </div>
+            <div id="observation-field" class="observation-model-field">
+              <div class="observation-model-options">
+                <label for="observation-model">
+                  <span id="observation-title" data-i18n>研究模型</span>
+                  <select id="observation-model" aria-describedby="observation-model-note" disabled></select>
+                </label>
+                <label for="observation-thinking">
+                  <span id="observation-level-label" data-i18n>Thinking Level</span>
+                  <select id="observation-thinking" aria-labelledby="observation-title observation-level-label" aria-describedby="observation-model-note" disabled></select>
+                </label>
+              </div>
+              <p id="observation-model-note" class="settings-hint" role="status" hidden></p>
+            </div>
+            <div class="observation-model-field">
+              <div class="observation-model-options">
+                <label for="commentary-model">
+                  <span id="commentary-model-title" data-i18n>评论作者</span>
+                  <select id="commentary-model" aria-describedby="commentary-model-note" disabled></select>
+                </label>
+                <label for="commentary-thinking">
+                  <span id="commentary-level-label" data-i18n>Thinking Level</span>
+                  <select id="commentary-thinking" aria-labelledby="commentary-model-title commentary-level-label" aria-describedby="commentary-model-note" disabled></select>
+                </label>
+              </div>
+              <p id="commentary-model-note" class="settings-hint" role="status" hidden></p>
+            </div>
+            <div class="observation-model-field">
+              <div class="observation-model-options">
+                <label for="fact-model">
+                  <span id="fact-model-title" data-i18n>事实审查员</span>
+                  <select id="fact-model" aria-describedby="fact-model-note" disabled></select>
+                </label>
+                <label for="fact-thinking">
+                  <span id="fact-level-label" data-i18n>Thinking Level</span>
+                  <select id="fact-thinking" aria-labelledby="fact-model-title fact-level-label" aria-describedby="fact-model-note" disabled></select>
+                </label>
+              </div>
+              <p id="fact-model-note" class="settings-hint" role="status" hidden></p>
+            </div>
+            <div class="observation-model-field">
+              <div class="observation-model-options">
+                <label for="grammar-model">
+                  <span id="grammar-model-title" data-i18n>文法审查员</span>
+                  <select id="grammar-model" aria-describedby="grammar-model-note" disabled></select>
+                </label>
+                <label for="grammar-thinking">
+                  <span id="grammar-level-label" data-i18n>Thinking Level</span>
+                  <select id="grammar-thinking" aria-labelledby="grammar-model-title grammar-level-label" aria-describedby="grammar-model-note" disabled></select>
+                </label>
+              </div>
+              <p id="grammar-model-note" class="settings-hint" role="status" hidden></p>
+            </div>
+            <p class="settings-hint model-help">
+              <span data-i18n>作者可回看原片。事实审查员独立核对录像，文法审查员只看问题的标题、类型和正文。</span>
+              <a href="/settings#models-title" target="_blank" rel="noopener" data-i18n>管理模型</a>
+            </p>
+          </details>
+          <p id="model-status" class="settings-hint" role="status" hidden></p>
+          <p id="prefill-note" class="settings-hint" role="status" hidden></p>
+          <p id="model-notice" class="error model-notice" role="status" hidden></p>
+          <div class="analysis-submit">
+            <p id="analyze-hint" class="empty-copy" role="status">先选一段录像。</p>
+            <button id="analyze" type="button" class="button button-primary" aria-describedby="analyze-hint analysis-error" disabled>开始分析</button>
+          </div>
+          <p id="analysis-error" class="error analysis-error" role="alert" hidden></p>
+        </div>
+
+        <section class="analysis-queue" aria-labelledby="analysis-queue-title">
+          <h3 id="analysis-queue-title" class="reviews-title" data-i18n>处理队列</h3>
+          <p id="analysis-queue-status" class="settings-hint" role="status" data-i18n>正在读取处理队列…</p>
+          <ol id="analysis-queue-list" class="analysis-queue-list" hidden></ol>
+        </section>
+
+        <div id="status" class="job-status" hidden>
+          <div class="status-line">
+            <span id="status-text" role="status" aria-live="polite"></span>
+            <span id="status-percent" aria-hidden="true"></span>
+          </div>
+          <progress id="progress" value="0" max="100" aria-label="分析进度" data-i18n-attrs="aria-label"></progress>
+        </div>
+        <div id="plan-progress" aria-live="polite" hidden></div>
+        <ul id="warnings" class="warnings" hidden></ul>
+
+        <section id="report-content" class="report-content" aria-labelledby="report-title" tabindex="0" hidden>
+          <div id="commentary-report" hidden>
+            <p id="commentary-reading" class="settings-hint" hidden></p>
+            <p id="commentary-error" class="error" role="alert" hidden></p>
+            <div class="commentary-actions">
+              <a id="commentary-history" data-i18n hidden>查看请求记录</a>
+              <a id="issue-link" class="button button-primary" data-i18n hidden>生成问题页</a>
+              <a id="campaign-link" class="button button-primary" data-i18n hidden>制作活动视频</a>
+              <button id="rewind" class="button button-quiet" type="button" aria-haspopup="dialog" data-i18n hidden>时空回溯</button>
+            </div>
+            <div id="commentary-comparison" class="recommendation-columns is-comparison commentary-comparison" hidden></div>
+            <div id="commentary-content" hidden>
+              <section aria-labelledby="commentary-title">
+                <h3 id="commentary-title" class="reviews-title" data-i18n>概述短评</h3>
+                <div id="commentary-overview"></div>
+              </section>
+              <section aria-labelledby="commentary-advice-title">
+                <h3 id="commentary-advice-title" class="reviews-title" data-i18n>体验问题</h3>
+                <div id="commentary-advice"></div>
+              </section>
+            </div>
+          </div>
+          <div id="legacy-report" hidden>
+            <div id="report-filter" class="filter">
+              <label for="persona-filter" data-i18n>筛选评测角度</label>
+              <select id="persona-filter">
+                <option value="">全部角度</option>
+              </select>
+            </div>
+            <div id="report-columns" class="report-columns">
+              <section id="angle-reviews-panel" aria-labelledby="reviews-title">
+                <h3 id="reviews-title" class="reviews-title"><span id="reviews-label">分角度评测</span> <span id="reviews-count" class="count"></span></h3>
+                <div id="results"></div>
+              </section>
+              <section id="workflow-b-panel" aria-labelledby="workflow-b-title" hidden>
+                <h3 id="workflow-b-title" class="reviews-title" data-i18n>B · 按需委派画面观察</h3>
+                <div id="workflow-b-results"></div>
+              </section>
+              <section id="recommendations-panel" aria-labelledby="recommendations-title" hidden>
+                <h3 id="recommendations-title" class="reviews-title" data-i18n>综合改动建议</h3>
+                <div id="recommendation-columns" class="recommendation-columns">
+                  <div>
+                    <p id="standard-recommendations-label" class="recommendation-variant" data-i18n hidden>A · 分角度后综合</p>
+                    <div id="recommendations"></div>
+                  </div>
+                  <div id="one-shot-recommendations" hidden>
+                    <p class="recommendation-variant" data-i18n>B · One-shot 直接读录像</p>
+                    <div id="one-shot-results"></div>
+                  </div>
+                </div>
+                <fieldset id="one-shot-preference" class="one-shot-preference" hidden>
+                  <legend data-i18n>你更喜欢哪版建议？</legend>
+                  <div class="one-shot-buttons">
+                    <button id="prefer-a" class="button button-quiet" type="button" aria-pressed="false" data-i18n>选 A</button>
+                    <button id="prefer-b" class="button button-quiet" type="button" aria-pressed="false" data-i18n>选 B</button>
+                  </div>
+                  <p id="one-shot-preference-status" class="settings-status" role="status" hidden></p>
+                  <p id="one-shot-preference-error" class="settings-status error" role="alert" hidden></p>
+                </fieldset>
+              </section>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <dialog id="recording-screenshot-dialog" class="recording-screenshot-dialog" aria-labelledby="recording-screenshot-caption">
+      <div class="recording-screenshot-header">
+        <p id="recording-screenshot-caption"></p>
+        <form method="dialog"><button type="submit" class="button button-quiet" autofocus data-i18n>关闭</button></form>
+      </div>
+      <img id="recording-screenshot-image" alt="">
+    </dialog>
+  </main>

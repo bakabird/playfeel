@@ -1,0 +1,11 @@
+{
+  "name": "@playfeel/prompt-tuning",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/tuning/engine.js",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "tsc -p tsconfig.package.json && node prepare-runtime.mjs"
+  }
+}

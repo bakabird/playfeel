@@ -1,0 +1,109 @@
+.experiments .review-player {
+  --stamp: var(--blue);
+  --tint: var(--lite);
+  padding: 16px;
+}
+.experiments .review-player .right { --stamp: #a34c0c; --tint: #fff0e2; }
+.experiments .review-player video {
+  display: block;
+  width: min(100%, var(--review-height) * var(--review-ratio));
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+  object-fit: contain;
+  background: #111;
+  border-radius: 9px;
+  margin: 10px auto 0;
+}
+.experiments .review-player .error-text { margin-top: 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .experiments .review-player video:not(:hover, :focus-within, :fullscreen)::-webkit-media-controls {
+    opacity: 0;
+  }
+}
+.experiments .review-transport {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.experiments .review-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--blue);
+  background: var(--lite);
+}
+.experiments .review-toggle .ico { stroke-width: 2.4; }
+.experiments .review-toggle:hover:not(:disabled) { color: white; background: var(--blue); }
+.experiments .review-speed {
+  width: auto;
+  min-height: 34px;
+  padding: 4px 5px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.experiments .review-axis { position: relative; padding-block: 16px; margin: 4px 0; }
+.experiments .review-axis input { display: block; width: 100%; height: 20px; margin: 0; cursor: pointer; }
+.experiments .review-markers { position: absolute; inset: 0 8px; pointer-events: none; }
+.experiments .review-marker {
+  position: absolute;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  pointer-events: auto;
+}
+.experiments .review-marker.left { top: 0; }
+.experiments .review-marker.right { bottom: 0; }
+.experiments .review-marker::after {
+  content: "";
+  background: var(--stamp);
+  width: 9px;
+  height: 9px;
+  border: 1px solid white;
+  border-radius: 50% 50% 1px;
+  transform: rotate(45deg);
+}
+.experiments .review-marker.right::after { transform: rotate(225deg); }
+.experiments .review-marker:is(.selected, :hover) { z-index: 1; }
+.experiments .review-marker:is(.selected, :hover)::after { outline: 2px solid var(--stamp); }
+.experiments .review-times { display: grid; gap: 5px; }
+.experiments .review-timestamps { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 5px; color: var(--stamp); }
+.experiments .review-timestamps b { padding-top: 6px; }
+.experiments .review-chips {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  max-height: 112px;
+  overflow: auto;
+}
+.experiments .review-time {
+  color: var(--stamp);
+  background: var(--tint);
+  padding: 5px 7px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  border-radius: 7px;
+}
+.experiments .review-time:hover:not(:disabled),
+.experiments .review-time[aria-pressed=true] { color: white; background: var(--stamp); }
+@media (max-height: 730px), (max-width: 620px) {
+  .experiments .review-player { padding: 10px; }
+  .experiments .comparison-layout { --review-height: 36svh; }
+  .experiments .review-player video { margin-top: 5px; }
+  .experiments .review-transport { gap: 7px; }
+  .experiments .review-chips { max-height: 76px; }
+  .experiments .review-times { gap: 0; }
+}
+@media (max-height: 540px) {
+  .experiments .comparison-layout { --review-height: 32svh; }
+  .experiments .review-chips { flex-wrap: nowrap; }
+  .experiments .review-time { flex: none; }
+}

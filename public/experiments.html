@@ -1,0 +1,20 @@
+  <link rel="stylesheet" href="/experiments.css">
+  <link rel="stylesheet" href="/experiments-player.css">
+  <main class="shell experiments">
+    <header class="experiment-header">
+      <h1 data-i18n>测试台</h1>
+      <nav aria-label="测试台导航" id="experiment-tabs" data-i18n-attrs="aria-label">
+        <a href="#sets" data-i18n>测试集</a>
+        <a href="#create" data-i18n>新建实验</a>
+        <a href="#runs" data-i18n>运行记录</a>
+        <a href="#blind" data-i18n>人工盲评</a>
+        <a href="#results" data-i18n>实验结果</a>
+      </nav>
+      <a class="help" href="/testbench/advanced" title="旧版测试记录、分析方案与 Promptfoo 导出" data-i18n-attrs="title" data-i18n>高级工具 ↗</a>
+    </header>
+    <div id="experiment-status" role="status" class="notice quiet mt" data-i18n>正在读取测试台…</div>
+    <div id="experiment-error" role="alert" class="notice warn mt" hidden></div>
+    <div id="experiment-view"></div>
+    <dialog id="experiment-dialog" aria-labelledby="experiment-dialog-title"></dialog>
+    <div id="experiment-toast" role="status"></div>
+  </main>

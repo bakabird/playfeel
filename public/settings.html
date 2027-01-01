@@ -1,0 +1,60 @@
+
+  <main class="shell settings-shell">
+    <section class="intro" aria-labelledby="settings-title">
+      <h1 id="settings-title" data-i18n>设置</h1>
+      <p data-i18n>首页切换评测档位时，会自动选用对应的模型。临时调整只对本次评测生效。</p>
+    </section>
+
+    <form id="model-form">
+      <section class="card" aria-labelledby="tier-models-title">
+        <header class="card-header">
+          <h2 id="tier-models-title" data-i18n>各档默认模型</h2>
+          <a class="settings-link" href="#models-title" data-i18n>管理模型</a>
+        </header>
+        <div class="settings-content">
+          <fieldset id="tier-models" class="tier-models" aria-labelledby="tier-models-title" disabled></fieldset>
+          <p class="settings-hint tier-hint" data-i18n>可为每个角色单独选择思考档位。审查员选择跟随时，模型和思考档位会一起更新。</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="models-title">
+        <header class="card-header">
+          <h2 id="models-title" data-i18n>管理模型</h2>
+          <button id="add-model" class="button button-quiet" type="button" data-i18n disabled>添加模型</button>
+        </header>
+        <div class="settings-content">
+          <div class="default-model" id="default-model" hidden>
+            <strong data-i18n>全局默认模型</strong>
+            <p data-i18n>未单独设置的研究模型和评论作者使用此配置。全局默认模型须支持图像和文本输入。</p>
+            <div class="default-model-fields">
+              <label>
+                <span data-i18n>模型 ID</span>
+                <input id="default-model-id" type="text" maxlength="200" required autocomplete="off" spellcheck="false" autocapitalize="none" disabled>
+              </label>
+              <label>
+                <span data-i18n>Thinking Level</span>
+                <select id="default-thinking" aria-describedby="default-thinking-note" disabled></select>
+              </label>
+              <p id="default-thinking-note" class="model-thinking-note" role="status" hidden></p>
+            </div>
+          </div>
+          <p class="settings-hint" data-i18n>请填写 OMP 中可用的完整模型 ID，例如 provider/model-id。模型读取的录像画面和研究物料会发送给对应的模型提供方。</p>
+          <p class="settings-hint" data-i18n>从 OMP 支持的 Thinking Level 中勾选开放档位，供首页和测试台选择。</p>
+          <fieldset id="model-fields" disabled>
+            <legend class="visually-hidden" data-i18n>模型列表</legend>
+            <div id="model-rows" class="model-rows"></div>
+            <p id="model-empty" class="empty-copy" data-i18n hidden>还没有添加自定义模型。</p>
+          </fieldset>
+        </div>
+      </section>
+
+      <div class="settings-actions model-actions">
+        <div>
+          <p id="settings-status" class="settings-status" role="status" data-i18n>正在读取模型设置…</p>
+          <p id="settings-error" class="settings-status error" role="alert" hidden></p>
+          <a id="tier-error" class="settings-status error" href="#tier-models-title" hidden></a>
+        </div>
+        <button id="save-models" class="button button-primary" type="submit" data-i18n disabled>保存设置</button>
+      </div>
+    </form>
+  </main>

@@ -1,0 +1,92 @@
+  <main class="shell campaign-shell">
+    <section class="intro" aria-labelledby="campaign-title">
+      <h1 id="campaign-title" data-i18n>活动视频</h1>
+      <p data-i18n>把评测报告做成带中文旁白的竖屏视频。修改只用于这次导出，原报告保持不变。</p>
+    </section>
+    <p id="campaign-loading" role="status" data-i18n>正在读取报告和导出记录…</p>
+    <p id="campaign-error" class="error" role="alert" hidden></p>
+    <section id="campaign-empty" class="card campaign-row" hidden>
+      <p data-i18n>还没有可用的报告。请先完成一次包含体验问题的录像评测。</p>
+      <a class="button button-primary" href="/" data-i18n>开始评测</a>
+    </section>
+    <div id="campaign-workspace" hidden>
+      <section id="campaign-source" class="card campaign-row" hidden>
+        <label for="campaign-analysis" data-i18n>评测报告</label>
+        <select id="campaign-analysis"></select>
+        <a id="campaign-report" class="button button-quiet" data-i18n>查看报告</a>
+      </section>
+      <form id="campaign-form" class="card" hidden>
+        <header class="card-header">
+          <h2 data-i18n>旁白稿</h2>
+          <button id="campaign-reset" class="button button-quiet" type="button" data-i18n>从报告重新填入</button>
+        </header>
+        <div class="campaign-fields">
+          <label><span data-i18n>游戏名</span><input id="campaign-game" type="text" required maxlength="50"></label>
+          <label><span data-i18n>概述</span><textarea id="campaign-overview" required maxlength="300" rows="4"></textarea></label>
+          <label><span data-i18n>短评标题（可选）</span><input id="campaign-headline" type="text" maxlength="24" placeholder="留空时使用游戏名" data-i18n-attrs="placeholder"></label>
+          <label><span data-i18n>短评</span><textarea id="campaign-review" required maxlength="300" rows="4"></textarea></label>
+          <p class="settings-hint" data-i18n>概述、短评和问题正文每行写一个要点。导出前请核对旁白和原片。</p>
+        </div>
+        <section aria-labelledby="campaign-issues">
+          <header class="card-header">
+            <h2 id="campaign-issues" data-i18n>体验问题</h2>
+            <span class="synthetic-label" id="campaign-count"></span>
+          </header>
+          <div class="campaign-fields">
+            <div class="campaign-columns">
+              <label>
+                <span data-i18n>原片画面</span>
+                <select id="campaign-framing">
+                  <option value="fit" data-i18n>保留完整画面</option>
+                  <option value="crop" data-i18n>裁切成竖屏</option>
+                </select>
+              </label>
+              <label class="campaign-crop"><span data-i18n>横向中心（%）</span><input id="campaign-center" type="number" min="0" max="100" step="any" required></label>
+            </div>
+            <p class="settings-hint" data-i18n>勾选要讲的问题。每段原片取 1 到 30 秒，讲完问题后再播一次。</p>
+            <p class="settings-hint" id="campaign-selection-limit" hidden></p>
+            <div id="campaign-problems"></div>
+          </div>
+        </section>
+        <footer class="campaign-row">
+          <p class="settings-hint" data-i18n>成片和字幕保存在游感服务器上。下载后可自行发布。</p>
+          <button class="button button-primary" type="submit" data-i18n>生成视频</button>
+          <p id="campaign-submit-error" role="alert" class="error" hidden></p>
+        </footer>
+      </form>
+      <section id="campaign-output" class="card" aria-labelledby="campaign-output-title">
+        <header class="card-header">
+          <h2 id="campaign-output-title" data-i18n>成片</h2>
+          <span class="synthetic-label">9:16 · 1080p</span>
+        </header>
+        <div class="campaign-fields">
+          <select id="campaign-exports" aria-label="导出记录" data-i18n-attrs="aria-label" hidden></select>
+          <div id="campaign-downloads" hidden>
+            <a id="campaign-mp4" class="button button-quiet" download data-i18n>下载 MP4</a>
+            <a id="campaign-srt" class="button button-quiet" download data-i18n>下载 SRT 字幕</a>
+          </div>
+          <p id="campaign-job" role="status" hidden></p>
+          <progress id="campaign-progress" max="100" aria-label="导出进度" data-i18n-attrs="aria-label" hidden></progress>
+          <p id="campaign-export-error" role="alert" class="error" hidden></p>
+          <div class="campaign-stage">
+            <video id="campaign-video" controls playsinline preload="metadata" aria-label="成片预览" data-i18n-attrs="aria-label" hidden></video>
+            <div id="campaign-cover">
+              <img src="/brand/peek.svg" alt="" width="136" height="136">
+              <strong lang="zh-CN">游感 Playfeel</strong>
+              <span id="campaign-cover-title"></span>
+            </div>
+          </div>
+          <p class="settings-hint" data-i18n>游感片头和片尾 · 首播向上揭幕 · 重播直接切入</p>
+          <button class="button button-primary" type="submit" form="campaign-form" data-i18n>生成活动视频</button>
+        </div>
+      </section>
+    </div>
+    <dialog id="campaign-preview" class="rewind-dialog" aria-labelledby="campaign-preview-title">
+      <header>
+        <h2 id="campaign-preview-title" data-i18n>原片预览</h2>
+        <button class="button button-quiet" type="button" id="campaign-close" data-i18n>关闭</button>
+      </header>
+      <video id="campaign-clip" controls playsinline preload="metadata"></video>
+      <p id="campaign-preview-error" class="error" role="alert" hidden></p>
+    </dialog>
+  </main>

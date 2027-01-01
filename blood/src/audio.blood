@@ -1,0 +1,96 @@
+namespace playfeel
+
+fn square(sample: i16) -> u64 {
+    let wide = sample.to_i64()
+    (wide * wide).to_u64()
+}
+
+fn energy(pcm: [i16], start: u64, count: u64) -> u64 {
+    let sum: u64 = 0
+    for i in start..(start + count) {
+        sum += square(pcm[i])
+    }
+    sum
+}
+
+@export("peak")
+pub fn peak(pcm: [i16], width: u32, mut result: [u64]) -> bool {
+    let n = width.to_u64()
+    if n == 0 || n > pcm.len() || result.len() < 2 { return false }
+    let sum = energy(pcm, 0, n)
+    let highest = sum
+    let start: u64 = 0
+    for i in n..pcm.len() {
+        sum = sum - square(pcm[i - n]) + square(pcm[i])
+        if sum > highest {
+            highest = sum
+            start = i + 1 - n
+        }
+    }
+    result[0] = start
+    result[1] = highest
+    highest > 0
+}
+
+@export("rises")
+pub fn rises(pcm: [i16], mut offsets: [u32]) -> u32 {
+    let width: u64 = 1600
+    let windows = pcm.len() / width
+    if windows < 2 { return 0 }
+    let previous = energy(pcm, 0, width)
+    let next: u64 = 1
+    let count: u64 = 0
+    for i in 1..windows {
+        let current = energy(pcm, i * width, width)
+        if i >= next && current >= width * 1024 * 1024 && current > previous * 16 {
+            if count == offsets.len() { break }
+            offsets[count] = (i * 100).to_u32()
+            count += 1
+            next = i + 20
+        }
+        previous = current
+    }
+    count.to_u32()
+}
+
+fn le16(bytes: [u8], i: u64) -> u64 {
+    bytes[i].to_u64() + bytes[i + 1].to_u64() * 256
+}
+
+fn le32(bytes: [u8], i: u64) -> u64 {
+    le16(bytes, i) + le16(bytes, i + 2) * 65536
+}
+
+fn tag(bytes: [u8], i: u64, name: str) -> bool {
+    for k in 0..4 {
+        if bytes[i + k] != name.byte(k) { return false }
+    }
+    true
+}
+
+@export("pcm_offset")
+pub fn pcm_offset(header: [u8], file_size: u32) -> u32 {
+    let total = file_size.to_u64()
+    if header.len() < 12 || !tag(header, 0, "RIFF") || !tag(header, 8, "WAVE") { return 0 }
+    let end = le32(header, 4) + 8
+    if end > total { return 0 }
+    let cursor: u64 = 12
+    let format = false
+    while cursor + 8 <= header.len() && cursor + 8 <= end {
+        let size = le32(header, cursor + 4)
+        let start = cursor + 8
+        if start + size > end { return 0 }
+        if tag(header, cursor, "fmt ") {
+            if format || size < 16 || start + 16 > header.len() { return 0 }
+            if le16(header, start) != 1 || le16(header, start + 2) != 1 { return 0 }
+            if le32(header, start + 4) != 16000 || le16(header, start + 14) != 16 { return 0 }
+            format = true
+        }
+        if tag(header, cursor, "data") {
+            if !format || size % 2 != 0 { return 0 }
+            return start.to_u32()
+        }
+        cursor = start + size + size % 2
+    }
+    0
+}

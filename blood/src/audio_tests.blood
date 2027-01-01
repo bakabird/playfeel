@@ -1,0 +1,54 @@
+namespace playfeel
+
+test "peak uses the earliest maximum and the whole signed sample range" {
+    let pcm: Vec<i16> = [0, -32768, 32767, 0, -32768, 32767]
+    let result: Vec<u64> = [0, 0]
+    assert peak(pcm, 2, mut result)
+    assert result[0] == 1
+    assert result[1] == 2147418113
+    assert !peak(pcm, 0, mut result)
+    assert !peak(pcm, 7, mut result)
+}
+
+test "silence and a steady signal never produce rises" {
+    let silent = Vec.filled<i16>(16000, 0)
+    let loud = Vec.filled<i16>(16000, 8000)
+    let result: Vec<u64> = [0, 0]
+    let offsets: Vec<u32> = [0]
+    assert !peak(silent, 320, mut result)
+    assert rises(silent, mut offsets) == 0
+    assert rises(loud, mut offsets) == 0
+}
+
+test "sudden increases have a minimum level and two seconds between cues" {
+    let pcm = Vec.filled<i16>(48000, 0)
+    for i in 0..1600 {
+        pcm[1600 + i] = 800
+        pcm[4800 + i] = -3000
+        pcm[8000 + i] = 3000
+        pcm[40000 + i] = 3000
+    }
+    let offsets: Vec<u32> = [0, 0, 0]
+    assert rises(pcm, mut offsets) == 2
+    assert offsets[0] == 300
+    assert offsets[1] == 2500
+    let one: Vec<u32> = [0]
+    assert rises(pcm, mut one) == 1
+}
+
+test "WAV traversal checks sample format, file length and odd-sized chunk padding" {
+    let header: Vec<u8> = [
+        82, 73, 70, 70, 48, 0, 0, 0, 87, 65, 86, 69,
+        74, 85, 78, 75, 1, 0, 0, 0, 32, 0,
+        102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0,
+        128, 62, 0, 0, 0, 125, 0, 0, 2, 0, 16, 0,
+        100, 97, 116, 97, 2, 0, 0, 0
+    ]
+    assert pcm_offset(header, 56) == 54
+    assert pcm_offset(header, 55) == 0
+    header[32] = 2
+    assert pcm_offset(header, 56) == 0
+    header[32] = 1
+    header[50] = 1
+    assert pcm_offset(header, 56) == 0
+}

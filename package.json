@@ -1,0 +1,61 @@
+{
+  "name": "playfeel",
+  "description": "游感 Playfeel · AI 游戏体验评测工具",
+  "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "setup:audio": "node scripts/setup.mjs audio",
+    "setup:apple": "node scripts/setup.mjs apple",
+    "doctor": "npm run build && node scripts/doctor.mjs",
+    "build:blood": "cd blood && blood build playfeel --emit cdylib --target wasm32-unknown-unknown --release --opt z -o audio.wasm",
+    "postbuild:blood": "node -e \"require('node:fs').chmodSync('blood/audio.wasm', 0o644)\"",
+    "test:blood": "cd blood && blood test && blood lint",
+    "setup:campaign": "node scripts/setup.mjs campaign",
+    "build": "tsc",
+    "migrate:history": "node scripts/migrate-query-history.mjs",
+    "prepub": "npm run build",
+    "pub": "node dist/server/index.js",
+    "prestart": "npm run build",
+    "start": "node dist/server/index.js",
+    "prestart:tailnet": "npm run build",
+    "start:tailnet": "node dist/server/index.js --tailnet",
+    "predev": "npm run build",
+    "dev": "node scripts/dev.mjs",
+    "stop": "node scripts/stop.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:campaign": "npm run build && node --test test/campaign-*.test.mjs",
+    "preeval:video": "npm run build",
+    "eval:video": "node evals/promptfoo/run.mjs",
+    "pretune:round": "npm run build",
+    "tune:round": "node src/tuning/tune.mjs --experiment",
+    "workbench": "node scripts/dev.mjs --open",
+    "benchmark:timing": "npm run build && node scripts/benchmark-timing.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "promptfoo": "0.126.0",
+    "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@ffmpeg/core": "0.12.10",
+    "@ffmpeg/core-mt": "0.12.10",
+    "@ffmpeg/ffmpeg": "0.12.15",
+    "@noble/hashes": "2.4.0",
+    "js-yaml": "5.5.0",
+    "markdown-it": "15.0.3"
+  },
+  "overrides": {
+    "@opencode-ai/sdk": {
+      "cross-spawn": "7.1.2"
+    },
+    "promptfoo": {
+      "glob": "15.0.21"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+  <main class="shell issues-shell">
+    <section class="intro" aria-labelledby="issues-title">
+      <div class="issues-heading">
+        <h1 id="issues-title" data-i18n>问题页</h1>
+        <a id="issues-report" class="button button-quiet" data-i18n hidden>查看报告</a>
+      </div>
+      <p id="issues-source"></p>
+    </section>
+    <p id="issues-loading" role="status" data-i18n>正在准备问题页和录像截图，首次生成可能需要一点时间。</p>
+    <p id="issues-error" class="error" role="alert" hidden></p>
+    <div id="issues-workspace" hidden>
+      <div class="issues-toolbar card">
+        <div class="issues-actions">
+          <label class="issue-check">
+            <input id="issues-all" type="checkbox">
+            <span data-i18n>全选</span>
+          </label>
+          <span id="issues-count" aria-live="polite" class="synthetic-label"></span>
+          <div class="issues-buttons">
+            <a id="issues-preview" class="button button-quiet" target="_blank" rel="noopener noreferrer" data-i18n>预览</a>
+            <a id="issues-download" class="button button-quiet" download data-i18n>下载 HTML</a>
+            <button id="issues-markdown" type="button" class="button button-quiet" data-i18n>复制 Markdown</button>
+            <button id="issues-copy" type="button" class="button button-primary" data-i18n>复制链接</button>
+            <button id="issues-save" type="button" class="button button-primary" data-i18n hidden>保存修改</button>
+          </div>
+        </div>
+        <p id="issues-status" class="settings-hint" role="status" hidden></p>
+        <p id="issues-action-error" class="error" role="alert" hidden></p>
+        <textarea id="issues-manual-copy" rows="3" readonly aria-label="手动复制" data-i18n-attrs="aria-label" hidden></textarea>
+      </div>
+      <div class="issues-hints">
+        <p data-i18n>仅分享勾选的问题和补充说明。只读页和离线 HTML 包含对应截图，Markdown 仅含文字。</p>
+        <p id="issues-access"></p>
+      </div>
+      <div id="issues-list"></div>
+      <footer class="issues-footer">
+        <p class="settings-hint" data-i18n>编辑和停止分享都不会更改原报告。</p>
+        <button id="issues-revoke" class="button button-quiet" type="button" data-i18n>停止分享</button>
+      </footer>
+    </div>
+    <p id="issues-stopped" role="status" data-i18n hidden>分享已停止，原链接已失效。需要再次分享时，请从报告生成新问题页。</p>
+    <dialog id="issue-image-dialog" class="recording-screenshot-dialog" aria-labelledby="issue-image-caption">
+      <div class="recording-screenshot-header">
+        <p id="issue-image-caption"></p>
+        <form method="dialog"><button type="submit" class="button button-quiet" autofocus data-i18n>关闭</button></form>
+      </div>
+      <a id="issue-original" target="_blank" rel="noopener noreferrer" aria-label="在新标签页查看原图" data-i18n-attrs="aria-label">
+        <img id="issue-image" alt="">
+      </a>
+    </dialog>
+  </main>

@@ -1,0 +1,45 @@
+
+  <main class="shell history-shell">
+    <section class="intro history-intro">
+      <a id="history-back" class="history-back" href="/history" data-i18n hidden>返回请求记录</a>
+      <h1 id="history-title" data-i18n>请求记录</h1>
+      <p id="history-description" data-i18n>找回看过的录像和评测反馈，也可以查看每次分析的 OMP 会话。</p>
+    </section>
+
+    <section class="card" aria-labelledby="history-content-title">
+      <header class="card-header history-header">
+        <div>
+          <h2 id="history-content-title" data-i18n>视频分析</h2>
+          <p id="history-meta" class="history-meta" hidden></p>
+        </div>
+        <div class="history-actions">
+          <a id="history-prefill" class="button button-quiet history-replay" href="/" data-i18n hidden>回填参数</a>
+          <button id="rewind" class="button button-quiet" type="button" aria-haspopup="dialog" data-i18n hidden>时空回溯</button>
+          <a id="history-replay" class="button button-primary history-replay" href="/" data-i18n hidden>查看分析结果</a>
+          <button id="history-refresh" class="button button-quiet" type="button" data-i18n>刷新</button>
+        </div>
+      </header>
+      <div id="history-content" class="history-content" aria-busy="true">
+        <p role="status" class="history-state" data-i18n>正在加载记录…</p>
+      </div>
+    </section>
+
+    <dialog id="history-image-dialog" class="history-image-dialog" aria-labelledby="history-image-caption">
+      <div class="history-dialog-head">
+        <p id="history-image-caption"></p>
+        <form method="dialog"><button type="submit" class="button button-quiet" data-i18n>关闭</button></form>
+      </div>
+      <img id="history-preview-image" alt="">
+    </dialog>
+
+    <dialog id="history-reader" class="history-reader" aria-labelledby="history-reader-title">
+      <header class="history-reader-header">
+        <h2 id="history-reader-title"></h2>
+        <form method="dialog" class="history-reader-actions">
+          <button id="history-reader-original" type="button" class="button button-quiet" hidden></button>
+          <button type="submit" class="button button-quiet" autofocus data-i18n>关闭</button>
+        </form>
+      </header>
+      <div id="history-reader-body" class="history-reader-body" tabindex="0"></div>
+    </dialog>
+  </main>
